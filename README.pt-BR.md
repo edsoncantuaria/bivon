@@ -1,0 +1,81 @@
+# Bivon
+
+Minha loja no Telegram, sem perder o fio da conversa. O Bivon dá a cada loja o
+seu próprio bot no Telegram para pedidos e suporte: catálogo com foto,
+carrinho, checkout com entrega ou retirada, ficha do pedido com avisos de
+status, respostas de dúvida restritas ao catálogo e ao FAQ da própria loja, e
+caixa de atendimento humano onde eu respondo pelo painel, pelo bot.
+
+![Landing](docs/assets/landing-1440.png)
+![Conversa ao vivo com ficha do pedido](docs/assets/conversas-1440.png)
+![Pedidos](docs/assets/pedidos-1440.png)
+![Conversa no celular](docs/assets/conversas-390.png)
+
+English: [README.md](README.md) · Español: [README.es.md](README.es.md)
+
+## Stack
+
+Svelte 5 + Vite + TypeScript, Hono no Node 24, grammY, `node:sqlite`.
+Interface em português, inglês e espanhol.
+
+## Rodar local
+
+```bash
+npm ci
+cp .env.example .env   # preencha o que precisar, veja abaixo
+npm run build
+npm start              # http://localhost:8787
+```
+
+Desenvolvimento: `npm run dev` (Vite) mais `npm start` para a API.
+
+## Configuração (ambiente)
+
+| Variável | Para quê |
+|---|---|
+| `APP_URL` | URL pública desta instalação. Necessária para ativar o webhook do Telegram. |
+| `APP_ENCRYPTION_KEY` | 32+ caracteres. Cifra os tokens do BotFather. Sem ela, salvar token falha com erro claro. |
+| `OPENROUTER_API_KEY` / `OPENROUTER_MODEL` | Resposta automática de dúvidas. Sem chave, o bot avisa que está indisponível e oferece atendente. |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | E-mail de recuperação de senha. Sem SMTP, a recuperação falha visível. |
+| `MERCADO_PAGO_ACCESS_TOKEN`, `MERCADO_PAGO_WEBHOOK_SECRET` | Pagamentos via Mercado Pago. |
+| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Pagamentos via Stripe. |
+| `BIVON_DB` | Arquivo SQLite (padrão `data/bivon.db`). |
+| `PORT` | Porta HTTP (padrão 8787). |
+
+O pagamento cobre a assinatura da plataforma e o pagamento do pedido, com 1–12x
+no cartão e valor parcial. Sem provedor configurado, o checkout devolve erro
+claro — não existe modo de pagamento de demonstração.
+
+## Conectar o bot da loja
+
+1. Crio o bot no [@BotFather](https://t.me/BotFather) e copio o token.
+2. No Bivon, crio a loja e colo o token em **Minha loja**. O token é validado
+   com `getMe`, guardado cifrado, e o `setWebhook` é chamado com segredo
+   próprio da loja quando `APP_URL` está definida.
+3. Monto o catálogo (categorias, itens com foto, preço, estoque) e a base de
+   FAQ. O cliente usa `/start`, `/catalogo`, `/pedido`, `/ajuda` ou o menu;
+   pergunta livre é respondida só da base da loja.
+
+## Testes e capturas
+
+Tudo roda de um clone limpo, sem segredo e sem rede externa; Telegram,
+OpenRouter e provedores de pagamento são dublês locais.
+
+```bash
+npm run check
+npm test
+npm run test:e2e
+npm run screenshots
+```
+
+## Deploy
+
+`Dockerfile` e `docker-compose.yml` inclusos. Defina `APP_URL` pública
+(HTTPS), `APP_ENCRYPTION_KEY` forte e as variáveis dos provedores que usar;
+aponte os webhooks de pagamento para `/api/webhooks/stripe` ou
+`/api/webhooks/mercadopago`. Faça backup do volume SQLite.
+
+## Licença
+
+MIT. Veja [LICENSE](LICENSE), [CONTRIBUTING.md](CONTRIBUTING.md),
+[SECURITY.md](SECURITY.md) e [docs/decisions.md](docs/decisions.md).

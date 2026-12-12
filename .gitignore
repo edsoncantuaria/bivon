@@ -1,0 +1,10 @@
+node_modules/
+dist/
+data/
+capturas/
+test-results/
+playwright-report/
+.env
+*.db
+*.db-wal
+*.db-shm

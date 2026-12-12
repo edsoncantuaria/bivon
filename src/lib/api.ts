@@ -1,0 +1,61 @@
+export interface User { id: number; name: string; email: string; plan: string }
+export interface Store {
+  id: number; name: string; description: string; hours: string; locale: string;
+  deliveryFeeCents: number; minOrderCents: number; hasLogo: boolean;
+  botConfigured: boolean; botUsername: string; webhookStatus: string; createdAt: string;
+}
+export interface Category { id: number; storeId: number; name: string; sort: number }
+export interface Item {
+  id: number; storeId: number; categoryId: number | null; name: string; description: string;
+  priceCents: number; stock: number; available: boolean; hasPhoto: boolean;
+}
+export interface Faq { id: number; storeId: number; question: string; answer: string }
+export interface Conversation {
+  id: number; storeId: number; chatId: string; customerName: string; username: string;
+  mode: string; unread: number; lastAt: string; createdAt: string;
+}
+export interface Message { id: number; direction: string; sender: string; text: string; createdAt: string }
+export interface OrderItem { id: number; itemId: number | null; name: string; priceCents: number; qty: number }
+export interface Order {
+  id: number; storeId: number; conversationId: number | null; chatId: string;
+  customerName: string; status: string; fulfillment: string; address: string;
+  subtotalCents: number; feeCents: number; totalCents: number; paidCents: number;
+  note: string; createdAt: string; updatedAt: string; items: OrderItem[];
+}
+export interface AppConfig {
+  smtpConfigured: boolean; openRouterConfigured: boolean; encryptionConfigured: boolean;
+  appUrlConfigured: boolean;
+  providers: { stripe: boolean; mercadopago: boolean };
+  plans: { id: string; priceCents: number; storeLimit: number }[];
+}
+export interface Billing {
+  plan: string;
+  providers: { stripe: boolean; mercadopago: boolean };
+  subscriptions: {
+    id: number; plan: string; status: string; provider: string; installments: number;
+    totalCents: number; paidCents: number; createdAt: string;
+  }[];
+  payments: {
+    id: number; kind: string; subscriptionId: number | null; orderId: number | null;
+    amountCents: number; status: string; provider: string; providerRef: string;
+    createdAt: string; paidAt: string | null;
+  }[];
+}
+
+export class ApiError extends Error {
+  code: string;
+  constructor(code: string) {
+    super(code);
+    this.code = code;
+  }
+}
+
+export async function api<T>(path: string, options: RequestInit = {}): Promise<T> {
+  const headers: Record<string, string> = {};
+  if (options.body && typeof options.body === "string") headers["Content-Type"] = "application/json";
+  const res = await fetch(path, { ...options, headers: { ...headers, ...(options.headers ?? {}) } });
+  const data = (await res.json().catch(() => ({}))) as { error?: string } & T;
+  if (!res.ok) throw new ApiError(data.error ?? "request-failed");
+  return data;
+}
+export const json = (body: unknown): RequestInit => ({ method: "POST", body: JSON.stringify(body) });
