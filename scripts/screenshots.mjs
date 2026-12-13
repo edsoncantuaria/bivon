@@ -38,18 +38,18 @@ function makePng(kind) {
       if (kind === "logo") {
         const dx = x - 120; const dy = y - 120;
         const ring = dx * dx + dy * dy;
-        rgb = Math.abs(x - 120) < 5 ? [243, 198, 218]
-          : ring < 26 * 26 ? [232, 93, 158]
+        rgb = Math.abs(x - 120) < 5 ? [227, 230, 234]
+          : ring < 26 * 26 ? [29, 78, 137]
           : ring < 62 * 62 && y < 120 ? [248, 247, 250]
-          : ring < 98 * 98 ? [124, 31, 82]
-          : [74, 14, 46];
+          : ring < 98 * 98 ? [95, 107, 122]
+          : [247, 248, 250];
       } else {
         const dx = (x - 120) / 92; const dy = (y - 132) / 58;
         const loaf = dx * dx + dy * dy < 1;
         const score = loaf && Math.abs((x - 120) - (y - 132) * 0.6) < 7 && y < 140;
         rgb = score ? [243, 214, 170]
           : loaf ? [196, 116, 52]
-          : y > 178 ? [74, 14, 46] : [246, 232, 238];
+          : y > 178 ? [247, 248, 250] : [247, 248, 250];
       }
       row.set([rgb[0], rgb[1], rgb[2], 255], 1 + x * 4);
     }
