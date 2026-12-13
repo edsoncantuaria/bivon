@@ -114,21 +114,21 @@ try {
 
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   await page.goto(base);
-  await page.getByRole("button", { name: "Abrir minha loja no Telegram" }).click();
-  await page.getByLabel("Meu nome").fill("Dona Exemplo");
-  await page.getByLabel("Meu e-mail").fill("capturas@bivon.example.com");
-  await page.getByLabel("Minha senha").fill("senha-forte-123");
-  await page.getByRole("button", { name: "Criar minha conta" }).last().click();
+  await page.getByRole("button", { name: "Abrir loja no Telegram" }).click();
+  await page.getByLabel("Nome").fill("Dona Exemplo");
+  await page.getByLabel("E-mail").fill("capturas@bivon.example.com");
+  await page.getByLabel("Senha").fill("senha-forte-123");
+  await page.getByRole("button", { name: "Criar conta" }).last().click();
   writeFileSync("/tmp/bivon-logo.png", makePng("logo"));
   writeFileSync("/tmp/bivon-item.png", makePng("item"));
   await page.locator('input[type="file"]').first().setInputFiles("/tmp/bivon-logo.png");
-  await page.getByLabel("Nome da minha loja").fill("Padaria Exemplo");
-  await page.getByLabel("Descrição da minha loja").fill("Pães de fermentação natural e bolos do bairro");
+  await page.getByLabel("Nome da loja").fill("Padaria Exemplo");
+  await page.getByLabel("Descrição da loja").fill("Pães de fermentação natural e bolos do bairro");
   await page.getByLabel("Horário de funcionamento").fill("seg–sáb 7h–19h");
   await page.getByLabel("Taxa de entrega (R$)").fill("5,00");
   await page.getByLabel("Pedido mínimo (R$)").fill("15,00");
-  await page.getByRole("button", { name: "Criar minha loja" }).click();
-  await page.getByText("Minha loja ficou salva.").waitFor();
+  await page.getByRole("button", { name: "Criar loja" }).click();
+  await page.getByText("Loja salva.").waitFor();
 
   await page.getByRole("button", { name: /Catálogo/ }).first().click();
   await page.getByLabel("Nome da categoria").fill("Pães");
@@ -148,20 +148,20 @@ try {
     await page.locator(".modal .picker-btn").click();
     await page.getByRole("option", { name: "Pães" }).click();
     await page.getByRole("button", { name: "Salvar", exact: true }).click();
-    await page.getByText("Item salvo no meu catálogo.").waitFor();
+    await page.getByText("Item salvo no catálogo.").waitFor();
     await page.waitForTimeout(300);
   }
   await page.waitForTimeout(4700);
   await page.screenshot({ path: "capturas/catalogo-1440.png" });
 
-  await page.getByRole("button", { name: /Minha loja/ }).first().click();
+  await page.getByRole("button", { name: /Loja/ }).first().click();
   await page.getByLabel("Token do BotFather").fill("123456789:AAEabcdefghijklmnopqrstuvwxyz012345");
-  await page.getByRole("button", { name: "Conectar meu bot" }).click();
+  await page.getByRole("button", { name: "Conectar bot" }).click();
   await page.getByText("Webhook ativo").waitFor();
   await page.getByLabel("Pergunta do cliente").fill("Vocês entregam no domingo?");
-  await page.getByLabel("Minha resposta").fill("Domingo só retirada, das 7h às 12h.");
+  await page.getByLabel("Resposta").fill("Domingo só retirada, das 7h às 12h.");
   await page.getByRole("button", { name: "Nova pergunta" }).click();
-  await page.getByText("Pergunta salva na minha base.").waitFor();
+  await page.getByText("Pergunta salva na base.").waitFor();
 
   const me = await page.evaluate(async () => (await (await fetch("/api/auth/me")).json()));
   const storeId = me.stores[0].id;

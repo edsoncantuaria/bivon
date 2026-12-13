@@ -42,7 +42,7 @@ async function sendMail(to: string, subject: string, text: string): Promise<void
 export async function sendResetEmail(email: string, link: string): Promise<void> {
   await sendMail(
     email,
-    "Bivon — redefinir minha senha / reset my password / restablecer mi contraseña",
+    "Bivon — redefinir senha / reset password / restablecer contraseña",
     `Abra o link para definir uma nova senha (válido por 1 hora):\n${link}\n\n` +
       `Open the link to set a new password (valid for 1 hour):\n${link}\n\n` +
       `Abre el enlace para definir una nueva contraseña (válido por 1 hora):\n${link}`,
