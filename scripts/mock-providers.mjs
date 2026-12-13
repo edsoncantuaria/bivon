@@ -35,7 +35,7 @@ export function startMockProviders(port) {
         return send(200, {
           choices: [{ message: { content: hasCatalog
             ? "Resposta da base da loja: o item está no catálogo com o preço cadastrado."
-            : "Não tenho essa informação confirmada." } }],
+            : "Essa informação não está confirmada na loja." } }],
         });
       }
       if (url === "/stripe/v1/checkout/sessions") {

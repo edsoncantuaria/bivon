@@ -65,7 +65,7 @@ test("complete flow: account, store, catalog, bot order, handoff, status, billin
     { name: "pao.png", mimeType: "image/png", buffer: png });
   await page.getByLabel("Nome do item").fill("Pão de fermentação natural");
   await page.getByLabel("Preço (R$)").fill("18,00");
-  await page.getByLabel("Estoque (-1 = não controlo)").fill("10");
+  await page.getByLabel("Estoque (-1 = sem controle)").fill("10");
   await page.locator(".modal .picker-btn").click();
   await page.getByRole("option", { name: "Pães" }).click();
   await page.getByRole("button", { name: "Salvar", exact: true }).click();

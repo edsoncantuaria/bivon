@@ -144,7 +144,7 @@ try {
     await page.getByLabel("Nome do item").fill(name);
     await page.getByLabel("Descrição do item").fill(desc);
     await page.getByLabel("Preço (R$)").fill(price);
-    await page.getByLabel("Estoque (-1 = não controlo)").fill(stock);
+    await page.getByLabel("Estoque (-1 = sem controle)").fill(stock);
     await page.locator(".modal .picker-btn").click();
     await page.getByRole("option", { name: "Pães" }).click();
     await page.getByRole("button", { name: "Salvar", exact: true }).click();
