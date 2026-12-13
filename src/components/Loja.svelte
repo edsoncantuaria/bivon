@@ -2,7 +2,7 @@
   import { api, ApiError, json, type AppConfig, type Faq, type Store } from "../lib/api";
   import { errorText, t, type Locale } from "../lib/i18n";
   import { parseMoneyToCents } from "../../shared/core";
-  import Picker from "./Picker.svelte";
+  import LanguagePicker from "./LanguagePicker.svelte";
   import PhotoField from "./PhotoField.svelte";
   import Modal from "./Modal.svelte";
   import Info from "./Info.svelte";
@@ -185,10 +185,11 @@
         <label class="field grow"><span>{t(locale, "minOrder")}</span>
           <input bind:value={minOrder} inputmode="decimal" /></label>
       </div>
-      <Picker label={t(locale, "botLanguage")} bind:value={botLocale} options={[
-        { value: "pt-BR", label: "Português" },
-        { value: "en", label: "English" },
-        { value: "es", label: "Español" },
+      <LanguagePicker align="start" caption={t(locale, "botLanguage")}
+        label={t(locale, "botLanguage")} bind:value={botLocale} options={[
+        { value: "pt-BR", code: "PT", name: "Português" },
+        { value: "en", code: "EN", name: "English" },
+        { value: "es", code: "ES", name: "Español" },
       ]} />
       <button type="submit" class="btn primary">
         {store ? t(locale, "saveStore") : t(locale, "createStore")}</button>
