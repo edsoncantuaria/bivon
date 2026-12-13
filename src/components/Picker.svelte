@@ -1,8 +1,9 @@
 <script lang="ts">
   interface Option { value: string; label: string }
-  let { label, value = $bindable(), options, onchange }: {
+  let { label, value = $bindable(), options, onchange, extraLabel, onextra }: {
     label: string; value: string; options: Option[];
     onchange?: (value: string) => void;
+    extraLabel?: string; onextra?: () => void;
   } = $props();
   let open = $state(false);
   const current = $derived(options.find((o) => o.value === value)?.label ?? value);
@@ -27,6 +28,9 @@
           {option.label}
         </button>
       {/each}
+      {#if extraLabel}
+        <button type="button" class="picker-extra" onclick={() => { open = false; onextra?.(); }}>{extraLabel}</button>
+      {/if}
     </div>
   {/if}
 </div>
