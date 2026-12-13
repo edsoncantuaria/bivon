@@ -33,7 +33,7 @@
       <div class="scene-fio"></div>
       <div class="scene-node left"><span class="scene-dot"></span><p>/catalogo</p></div>
       <div class="scene-node right"><span class="scene-dot"></span>
-        <div class="scene-menu"><span>Catálogo</span><span>Meu pedido</span><span>Ajuda</span><span>Atendente</span></div>
+        <div class="scene-menu"><span>Catálogo</span><span>Pedido</span><span>Ajuda</span><span>Atendente</span></div>
       </div>
       <div class="scene-node left"><span class="scene-dot"></span><p>2× item do catálogo</p></div>
       <div class="scene-node right ticket-mini"><span class="scene-dot"></span>

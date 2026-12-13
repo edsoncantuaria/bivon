@@ -1,6 +1,6 @@
 # Bivon
 
-Minha loja no Telegram, sem perder o fio da conversa. O Bivon dá a cada loja o
+Loja no Telegram, sem perder o fio da conversa. O Bivon dá a cada loja o
 seu próprio bot no Telegram para pedidos e suporte: catálogo com foto,
 carrinho, checkout com entrega ou retirada, ficha do pedido com avisos de
 status, respostas de dúvida restritas ao catálogo e ao FAQ da própria loja, e
@@ -49,7 +49,7 @@ claro — não existe modo de pagamento de demonstração.
 ## Conectar o bot da loja
 
 1. Crio o bot no [@BotFather](https://t.me/BotFather) e copio o token.
-2. No Bivon, crio a loja e colo o token em **Minha loja**. O token é validado
+2. No Bivon, crio a loja e colo o token em **Loja**. O token é validado
    com `getMe`, guardado cifrado, e o `setWebhook` é chamado com segredo
    próprio da loja quando `APP_URL` está definida.
 3. Monto o catálogo (categorias, itens com foto, preço, estoque) e a base de

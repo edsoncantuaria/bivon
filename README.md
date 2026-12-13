@@ -1,6 +1,6 @@
 # Bivon
 
-My store on Telegram, without losing the thread. Bivon gives each store its own
+Store on Telegram, without losing the thread. Bivon gives each store its own
 Telegram bot for orders and support: catalog with photos, cart, checkout with
 delivery or pickup, an order ticket with status notices, FAQ answers restricted
 to the store's own catalog and FAQ base, and a human handoff inbox where the
@@ -49,7 +49,7 @@ returns a clear error — there is no demo payment mode.
 ## Connect a store bot
 
 1. Create the bot with [@BotFather](https://t.me/BotFather) and copy the token.
-2. In Bivon, create the store, then paste the token under **My store**.
+2. In Bivon, create the store, then paste the token under **Store**.
    The token is validated with `getMe`, stored encrypted, and `setWebhook` is
    called with a per-store secret when `APP_URL` is set.
 3. Build the catalog (categories, items with photo, price, stock) and the FAQ

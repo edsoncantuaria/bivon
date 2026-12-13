@@ -40,21 +40,21 @@ async function telegram(request: APIRequestContext, storeId: number, secret: str
 test("complete flow: account, store, catalog, bot order, handoff, status, billing", async ({ page, request }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: /sem perder o fio/ })).toBeVisible();
-  await page.getByRole("button", { name: "Abrir minha loja no Telegram" }).click();
-  await page.getByLabel("Meu nome").fill("Dona Exemplo");
-  await page.getByLabel("Meu e-mail").fill("e2e@example.com");
-  await page.getByLabel("Minha senha").fill("senha-forte-123");
-  await page.getByRole("button", { name: "Criar minha conta" }).last().click();
+  await page.getByRole("button", { name: "Abrir loja no Telegram" }).click();
+  await page.getByLabel("Nome").fill("Dona Exemplo");
+  await page.getByLabel("E-mail").fill("e2e@example.com");
+  await page.getByLabel("Senha").fill("senha-forte-123");
+  await page.getByRole("button", { name: "Criar conta" }).last().click();
 
-  await expect(page.getByRole("heading", { name: "Primeiro eu crio minha loja" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Criar a loja" })).toBeVisible();
   await page.locator('input[type="file"]').first().setInputFiles(
     { name: "logo.png", mimeType: "image/png", buffer: png });
-  await page.getByLabel("Nome da minha loja").fill("Padaria Exemplo");
+  await page.getByLabel("Nome da loja").fill("Padaria Exemplo");
   await page.getByLabel("Horário de funcionamento").fill("seg–sáb 7h–19h");
   await page.getByLabel("Taxa de entrega (R$)").fill("5,00");
   await page.getByLabel("Pedido mínimo (R$)").fill("15,00");
-  await page.getByRole("button", { name: "Criar minha loja" }).click();
-  await expect(page.getByText("Minha loja ficou salva.")).toBeVisible();
+  await page.getByRole("button", { name: "Criar loja" }).click();
+  await expect(page.getByText("Loja salva.")).toBeVisible();
 
   await page.getByRole("button", { name: /Catálogo/ }).first().click();
   await page.getByLabel("Nome da categoria").fill("Pães");
@@ -69,12 +69,12 @@ test("complete flow: account, store, catalog, bot order, handoff, status, billin
   await page.locator(".modal .picker-btn").click();
   await page.getByRole("option", { name: "Pães" }).click();
   await page.getByRole("button", { name: "Salvar", exact: true }).click();
-  await expect(page.getByText("Item salvo no meu catálogo.")).toBeVisible();
+  await expect(page.getByText("Item salvo no catálogo.")).toBeVisible();
   await expect(page.getByText("Pão de fermentação natural")).toBeVisible();
 
-  await page.getByRole("button", { name: /Minha loja/ }).first().click();
+  await page.getByRole("button", { name: /Loja/ }).first().click();
   await page.getByLabel("Token do BotFather").fill(TOKEN);
-  await page.getByRole("button", { name: "Conectar meu bot" }).click();
+  await page.getByRole("button", { name: "Conectar bot" }).click();
   await expect(page.getByText("Bot conectado")).toBeVisible();
   await expect(page.getByText("Webhook ativo")).toBeVisible();
 
@@ -113,7 +113,7 @@ test("complete flow: account, store, catalog, bot order, handoff, status, billin
   await expect(page.getByText("Eu estou atendendo").first()).toBeVisible();
   await page.getByPlaceholder(/Escrevo aqui/).fill("Oi! Eu já estou cuidando do seu pedido.");
   await page.getByRole("button", { name: "Enviar pelo bot" }).click();
-  await expect(page.getByText("Minha resposta saiu pelo bot.")).toBeVisible();
+  await expect(page.getByText("Resposta enviada pelo bot.")).toBeVisible();
 
   await page.getByRole("button", { name: /Pedidos/ }).first().click();
   await expect(page.getByText("Recebido").first()).toBeVisible();
@@ -122,7 +122,7 @@ test("complete flow: account, store, catalog, bot order, handoff, status, billin
   await expect(page.getByText("Preparando").first()).toBeVisible();
 
   await page.getByRole("button", { name: /Cobrança/ }).first().click();
-  await expect(page.getByText("Minha assinatura e meus recebimentos")).toBeVisible();
+  await expect(page.getByText("Assinatura e recebimentos")).toBeVisible();
   await page.getByRole("button", { name: "Assinar este plano" }).first().click();
   const popupPromise = page.waitForEvent("popup");
   await page.getByRole("button", { name: "Assinar este plano" }).last().click();
