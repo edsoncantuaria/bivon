@@ -75,7 +75,7 @@ test("complete flow: account, store, catalog, bot order, handoff, status, billin
   await page.getByRole("button", { name: /Loja/ }).first().click();
   await page.getByLabel("Token do BotFather").fill(TOKEN);
   await page.getByRole("button", { name: "Conectar bot" }).click();
-  await expect(page.getByText("Bot conectado")).toBeVisible();
+  await expect(page.locator(".toast", { hasText: "Bot conectado" })).toBeVisible();
   await expect(page.getByText("Webhook ativo")).toBeVisible();
 
   const me = await page.evaluate(async () => {
@@ -110,8 +110,8 @@ test("complete flow: account, store, catalog, bot order, handoff, status, billin
   await expect(page.getByText("Pedidos desta conversa")).toBeVisible();
   await expect(page.getByText("Pedido #1", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Fechar" }).click();
-  await expect(page.getByText("Eu estou atendendo").first()).toBeVisible();
-  await page.getByPlaceholder(/Escrevo aqui/).fill("Oi! Eu já estou cuidando do seu pedido.");
+  await expect(page.getByText("Atendimento humano").first()).toBeVisible();
+  await page.getByPlaceholder(/Responder aqui/).fill("Oi! Eu já estou cuidando do seu pedido.");
   await page.getByRole("button", { name: "Enviar pelo bot" }).click();
   await expect(page.getByText("Resposta enviada pelo bot.")).toBeVisible();
 

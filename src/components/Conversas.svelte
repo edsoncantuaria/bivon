@@ -3,10 +3,11 @@
   import { errorText, t, type Locale } from "../lib/i18n";
   import OrderTicket from "./OrderTicket.svelte";
 
-  let { locale, store, providers, toast }: {
+  let { locale, store, providers, toast, onGoCatalog }: {
     locale: Locale; store: Store;
     providers: { stripe: boolean; mercadopago: boolean };
     toast: (msg: string) => void;
+    onGoCatalog?: () => void;
   } = $props();
 
   let conversations = $state<Conversation[]>([]);
@@ -21,11 +22,26 @@
   let showAllMessages = $state(false);
 
   const selected = $derived(conversations.find((c) => c.id === selectedId) ?? null);
+  const visibleMessages = $derived(showAllMessages ? messages : messages.slice(-6));
   const senderLabel = (sender: string) =>
     sender === "customer" ? t(locale, "senderCustomer")
     : sender === "ai" ? t(locale, "senderAi")
     : sender === "owner" ? t(locale, "senderOwner")
     : t(locale, "senderBot");
+  const shortTime = (iso: string) =>
+    new Date(iso).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
+  const dayKey = (iso: string) => new Date(iso).toDateString();
+  const dayLabel = (iso: string) => new Date(iso).toLocaleDateString(locale);
+
+  type TextPart = { text: string; url?: string };
+  function linkParts(text: string): TextPart[] {
+    return text
+      .split(/(https?:\/\/\S+)/g)
+      .filter(Boolean)
+      .map((part) => (/^https?:\/\//.test(part) ? { text: part, url: part } : { text: part }));
+  }
+  const linkLabel = (url: string) =>
+    url.includes("checkout") ? t(locale, "openCheckout") : t(locale, "openLink");
 
   async function loadList(selectFirst = false) {
     try {
@@ -95,7 +111,14 @@
   <aside class="conv-rail" aria-label={t(locale, "conversations")}>
     <h2>{t(locale, "welcomeBack")}</h2>
     {#if loading}<p class="muted">{t(locale, "loading")}</p>
-    {:else if conversations.length === 0}<p class="empty-note">{t(locale, "inboxEmpty")}</p>{/if}
+    {:else if conversations.length === 0}
+      <div class="empty-block">
+        <p class="empty-note">{t(locale, "inboxEmpty")}</p>
+        {#if onGoCatalog}
+          <button type="button" class="btn primary" onclick={onGoCatalog}>{t(locale, "openCatalog")}</button>
+        {/if}
+      </div>
+    {/if}
     <div class="conv-list">
       {#each conversations as conv (conv.id)}
         <button type="button" class="conv-item" class:active={conv.id === selectedId}
@@ -118,16 +141,17 @@
       <p class="empty-note big-note">{t(locale, "selectConversation")}</p>
     {:else}
       <header class="thread-head">
-        <div>
+        <div class="thread-title">
           <h3>{selected.customerName || selected.chatId}</h3>
+          {#if orders.length > 0}
+            <button type="button" class="order-badge" aria-expanded={orderOpen}
+              onclick={() => (orderOpen = true)}>{t(locale, "viewOrder")} ({orders.length})</button>
+          {/if}
           <span class="mode-chip" class:human={mode === "human"}>
             {mode === "human" ? t(locale, "modeHuman") : t(locale, "modeBot")}
           </span>
         </div>
         <div class="thread-actions">
-          {#if orders.length > 0}
-            <button type="button" class="btn ghost" aria-expanded={orderOpen} onclick={() => (orderOpen = !orderOpen)}>{t(locale, "viewOrder")} ({orders.length})</button>
-          {/if}
           {#if mode === "human"}
             <button type="button" class="btn ghost" onclick={() => setMode("bot")}>{t(locale, "returnBot")}</button>
           {:else}
@@ -140,12 +164,15 @@
         {#if !showAllMessages && messages.length > 6}
           <button type="button" class="btn ghost thread-more" onclick={() => (showAllMessages = true)}>{t(locale, "previousMessages")} ({messages.length - 6})</button>
         {/if}
-        {#each (showAllMessages ? messages : messages.slice(-6)) as message (message.id)}
+        {#each visibleMessages as message, i (message.id)}
+          {#if i === 0 || dayKey(message.createdAt) !== dayKey(visibleMessages[i - 1]?.createdAt ?? message.createdAt)}
+            <p class="day-break">{dayLabel(message.createdAt)}</p>
+          {/if}
           <div class="msg" class:out={message.direction === "out"}>
             <span class="msg-node" aria-hidden="true"></span>
             <div class="msg-body">
-              <small>{senderLabel(message.sender)} · {new Date(message.createdAt).toLocaleString(locale)}</small>
-              <p>{message.text}</p>
+              <small>{senderLabel(message.sender)} · {shortTime(message.createdAt)}</small>
+              <p>{#each linkParts(message.text) as part, j (j)}{#if part.url}<a class="msg-link" href={part.url} target="_blank" rel="noopener">{linkLabel(part.url)}</a>{:else}{part.text}{/if}{/each}</p>
             </div>
           </div>
         {/each}

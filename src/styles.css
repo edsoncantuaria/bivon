@@ -332,3 +332,13 @@ p{margin:0}
 .drawer-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .picker-extra{border-top:1px solid var(--line);font-weight:600}
 @media print{.order-drawer{position:static;transform:none;box-shadow:none}}
+
+/* clean-ux B2: badge de pedido, quebra de dia, no magenta, picote da ficha */
+.conv-item.active .conv-node{background:#9D1450;border-color:#9D1450}
+.thread-title{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.order-badge{border:1px solid var(--line-strong);background:#FFF;border-radius:4px;padding:3px 9px;font-size:12px;font-weight:600;color:var(--accent-strong);min-height:28px}
+.order-badge:hover{background:#F7F8FA}
+.day-break{text-align:center;color:var(--muted);font-size:12px;margin:2px 0}
+.msg-link{color:var(--accent-strong);font-weight:600}
+.empty-block{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.order-drawer .ticket{border-bottom:2px dashed var(--line-strong)}

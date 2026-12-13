@@ -150,7 +150,7 @@
       {#if view === "loja" || !store}
         <Loja {locale} {store} {config} {toast} onSaved={onStoreSaved} onDeleted={onStoreDeleted} />
       {:else if view === "conversas"}
-        <Conversas {locale} {store} {providers} {toast} />
+        <Conversas {locale} {store} {providers} {toast} onGoCatalog={() => (view = "catalogo")} />
       {:else if view === "catalogo"}
         <Catalogo {locale} {store} {toast} />
       {:else if view === "pedidos"}
