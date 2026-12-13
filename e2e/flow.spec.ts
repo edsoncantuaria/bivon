@@ -65,7 +65,7 @@ test("complete flow: account, store, catalog, bot order, handoff, status, billin
     { name: "pao.png", mimeType: "image/png", buffer: png });
   await page.getByLabel("Nome do item").fill("Pão de fermentação natural");
   await page.getByLabel("Preço (R$)").fill("18,00");
-  await page.getByLabel("Estoque (-1 = não controlo)").fill("10");
+  await page.getByLabel("Estoque (-1 = sem controle)").fill("10");
   await page.locator(".modal .picker-btn").click();
   await page.getByRole("option", { name: "Pães" }).click();
   await page.getByRole("button", { name: "Salvar", exact: true }).click();
@@ -110,7 +110,7 @@ test("complete flow: account, store, catalog, bot order, handoff, status, billin
   await expect(page.getByText("Pedidos desta conversa")).toBeVisible();
   await expect(page.getByText("Pedido #1", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Fechar" }).click();
-  await expect(page.getByText("Eu estou atendendo").first()).toBeVisible();
+  await expect(page.getByText("Atendimento humano").first()).toBeVisible();
   await page.getByPlaceholder(/Escrevo aqui/).fill("Oi! Eu já estou cuidando do seu pedido.");
   await page.getByRole("button", { name: "Enviar pelo bot" }).click();
   await expect(page.getByText("Resposta enviada pelo bot.")).toBeVisible();
