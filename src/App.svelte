@@ -10,6 +10,7 @@
   import Loja from "./components/Loja.svelte";
   import Cobranca from "./components/Cobranca.svelte";
   import Picker from "./components/Picker.svelte";
+  import LanguagePicker from "./components/LanguagePicker.svelte";
 
   let locale = $state<Locale>(normalizeLocale(localStorage.getItem("bivon-locale") ?? "pt-BR"));
   let user = $state<User | null>(null);
@@ -90,10 +91,10 @@
 
 {#if !user}
 <div class="locale-corner">
-  <Picker label={t(locale, "language")} value={locale} onchange={setLocale} options={[
-    { value: "pt-BR", label: "Português" },
-    { value: "en", label: "English" },
-    { value: "es", label: "Español" },
+  <LanguagePicker label={t(locale, "language")} value={locale} onchange={setLocale} options={[
+    { value: "pt-BR", code: "PT", name: "Português" },
+    { value: "en", code: "EN", name: "English" },
+    { value: "es", code: "ES", name: "Español" },
   ]} />
 </div>
 {/if}
@@ -133,10 +134,10 @@
         {/each}
       </nav>
       <div class="rail-locale">
-        <Picker label={t(locale, "language")} value={locale} onchange={setLocale} options={[
-          { value: "pt-BR", label: "Português" },
-          { value: "en", label: "English" },
-          { value: "es", label: "Español" },
+        <LanguagePicker align="start" drop="up" label={t(locale, "language")} value={locale} onchange={setLocale} options={[
+          { value: "pt-BR", code: "PT", name: "Português" },
+          { value: "en", code: "EN", name: "English" },
+          { value: "es", code: "ES", name: "Español" },
         ]} />
       </div>
       <div class="rail-user">
