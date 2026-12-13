@@ -118,9 +118,9 @@
       {#if stores.length > 0}
         <Picker label={t(locale, "chooseStore")} value={String(storeId ?? "")}
           onchange={(value) => { storeId = Number(value); }}
+          extraLabel={t(locale, "newStore")}
+          onextra={() => { storeId = null; view = "loja"; }}
           options={stores.map((s) => ({ value: String(s.id), label: s.name }))} />
-        <button type="button" class="btn ghost rail-new"
-          onclick={() => { storeId = null; view = "loja"; }}>{t(locale, "newStore")}</button>
       {/if}
       <nav class="rail-nav" aria-label="Bivon">
         <span class="rail-fio" aria-hidden="true"></span>

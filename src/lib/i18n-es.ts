@@ -117,6 +117,8 @@ export const es = {
  "senderAi": "Respuesta automática",
  "senderOwner": "Yo",
  "lastOrders": "Pedidos de esta conversación",
+ "viewOrder": "Ver pedido",
+ "previousMessages": "Ver mensajes anteriores",
  "noOrdersHere": "Sin pedido en esta conversación todavía.",
  "ordersEmpty": "Aún no hay pedidos. El pedido confirmado en el bot cae en esta tabla.",
  "order": "Pedido",

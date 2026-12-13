@@ -106,8 +106,10 @@ test("complete flow: account, store, catalog, bot order, handoff, status, billin
 
   await page.getByRole("button", { name: /Conversas/ }).first().click();
   await expect(page.getByText("Cliente Exemplo").first()).toBeVisible();
+  await page.getByRole("button", { name: /Ver pedido/ }).click();
   await expect(page.getByText("Pedidos desta conversa")).toBeVisible();
   await expect(page.getByText("Pedido #1", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Fechar" }).click();
   await expect(page.getByText("Eu estou atendendo").first()).toBeVisible();
   await page.getByPlaceholder(/Escrevo aqui/).fill("Oi! Eu já estou cuidando do seu pedido.");
   await page.getByRole("button", { name: "Enviar pelo bot" }).click();

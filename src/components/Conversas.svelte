@@ -17,6 +17,8 @@
   let replyText = $state("");
   let error = $state("");
   let loading = $state(true);
+  let orderOpen = $state(false);
+  let showAllMessages = $state(false);
 
   const selected = $derived(conversations.find((c) => c.id === selectedId) ?? null);
   const senderLabel = (sender: string) =>
@@ -122,15 +124,23 @@
             {mode === "human" ? t(locale, "modeHuman") : t(locale, "modeBot")}
           </span>
         </div>
-        {#if mode === "human"}
-          <button type="button" class="btn ghost" onclick={() => setMode("bot")}>{t(locale, "returnBot")}</button>
-        {:else}
-          <button type="button" class="btn ghost" onclick={() => setMode("human")}>{t(locale, "takeOver")}</button>
-        {/if}
+        <div class="thread-actions">
+          {#if orders.length > 0}
+            <button type="button" class="btn ghost" aria-expanded={orderOpen} onclick={() => (orderOpen = !orderOpen)}>{t(locale, "viewOrder")} ({orders.length})</button>
+          {/if}
+          {#if mode === "human"}
+            <button type="button" class="btn ghost" onclick={() => setMode("bot")}>{t(locale, "returnBot")}</button>
+          {:else}
+            <button type="button" class="btn primary" onclick={() => setMode("human")}>{t(locale, "takeOver")}</button>
+          {/if}
+        </div>
       </header>
       <div class="thread">
         <div class="thread-fio" aria-hidden="true"></div>
-        {#each messages as message (message.id)}
+        {#if !showAllMessages && messages.length > 6}
+          <button type="button" class="btn ghost thread-more" onclick={() => (showAllMessages = true)}>{t(locale, "previousMessages")} ({messages.length - 6})</button>
+        {/if}
+        {#each (showAllMessages ? messages : messages.slice(-6)) as message (message.id)}
           <div class="msg" class:out={message.direction === "out"}>
             <span class="msg-node" aria-hidden="true"></span>
             <div class="msg-body">
@@ -149,8 +159,11 @@
     {/if}
   </div>
 
-  <aside class="ficha-pane">
-    <h3>{t(locale, "lastOrders")}</h3>
+  <aside class="ficha-pane order-drawer" class:open={orderOpen} aria-hidden={!orderOpen}>
+    <div class="drawer-head">
+      <h3>{t(locale, "lastOrders")}</h3>
+      <button type="button" class="btn ghost" onclick={() => (orderOpen = false)}>{t(locale, "close")}</button>
+    </div>
     {#if orders.length === 0}
       <p class="empty-note">{t(locale, "noOrdersHere")}</p>
     {:else}
