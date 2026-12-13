@@ -1,0 +1,34 @@
+{
+  "nome": "Bivon",
+  "slug": "bivon",
+  "descricao": "Loja no Telegram: catálogo, pedido e suporte no mesmo fio de conversa, com ficha de pedido destacável. O fio único costura a landing, o painel e o mobile.",
+  "paleta": {
+    "campo": { "ameixa_magenta": "#4A0E2E", "ameixa_profunda": "#32081F", "cartao_campo": "#5C173C", "linha_campo": "#7E3A5C", "fio": "#8A4A68", "texto_campo": "#F0D7E3", "texto_apagado_campo": "#D9A9C2" },
+    "acao": { "magenta_sobre_campo": "#E85D9E", "magenta_sobre_papel": "#9D1450", "magenta_forte": "#7E0E40", "rosa_claro": "#F3C6DA" },
+    "papel": { "papel": "#F8F8FA", "papel_puro": "#FFFFFF", "fundo_neutro_frio": "#E9EAF0", "tinta": "#1B1620", "tinta_apagada": "#57505E", "linha": "#D8D5DE", "linha_forte": "#B9B3C4" },
+    "estados": { "entregue_verde_ameixa": "#2E6B4F", "preparando_ocre": "#7A4A12", "saiu_petroleo": "#0E5A6D", "cancelado_grafite_riscado": "#5A5566" }
+  },
+  "fontes": {
+    "familia_unica": "Instrument Sans",
+    "variavel_wght": "400 700",
+    "arquivos_locais": ["public/fonts/instrument-sans-latin.woff2", "public/fonts/instrument-sans-latin-ext.woff2"],
+    "licenca": "OFL 1.1 (public/fonts/OFL.txt)",
+    "display_tracking": "-0.02em",
+    "cdn_runtime": false
+  },
+  "forma": "Retangular, raio 6–8px. Sem pílula, sem balão com rabicho. Ficha de pedido em papel claro com picote (borda perfurada via máscara radial-gradient).",
+  "navegacao": {
+    "landing": "Fio vertical contínuo do topo ao footer; nós de menu (Catálogo, Pedido, Ajuda, Atendente) clicáveis que rolam até a seção; cartões e ficha escolados no fio, nós acendem em magenta ao entrar na tela.",
+    "app_logado": "Trilho de conversas/navegação no campo ameixa-magenta profunda com texto claro e fio com nós; magenta contido em ação, foco e nós; conteúdo principal neutro frio denso.",
+    "mobile": "Fio encostado na margem esquerda como espinha; nós e ficha empilham à direita; CTA de entrada em largura total; barra inferior no campo."
+  },
+  "anti_padrao": "Sem fundo branco genérico na landing, sem Inter/Arial, sem azul padrão, sem hero de duas colunas, sem grade de cartões iguais, sem balão de conversa com rabicho (Bazex), sem arco de horizonte (Trivon), sem trilha com carimbo (Rivta), sem lima. A diferença do Bivon: forma retangular, fio vertical com nós, ficha de papel e magenta.",
+  "campo": "ameixa-magenta profunda #4A0E2E → #32081F ocupando a landing do topo ao footer; no app logado, o campo fica na navegação (trilho e barra inferior).",
+  "layout": {
+    "landing": ["hero com manchete em papel sobre o campo", "nós de menu no fio", "quatro nós (catálogo, carrinho, suporte, humano) alternando no fio", "ficha de pedido demo em papel com picote, destacável", "como o pedido anda", "planos sobre papel"],
+    "app": ["trilho 228px no campo", "conversas com fio central e nós", "ficha do pedido em papel com picote", "tabelas densas neutras", "barra inferior no campo no mobile"]
+  },
+  "movimento": "Somente transform/opacity, reversível; nós acendem em magenta via IntersectionObserver; ficha destaca com translate/rotate leve ao confirmar; prefers-reduced-motion mostra estado final sem transição.",
+  "tema": { "theme_color": "#4A0E2E", "selecao": "#E85D9E sobre #32081F", "favicon": "fio com nós magenta sobre campo ameixa" },
+  "demo": "Ficha de pedido da landing é demonstração rotulada como exemplo, sem preço inventado."
+}
