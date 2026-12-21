@@ -1,24 +1,22 @@
 <script lang="ts">
-  // Etapas do pedido com moldura de foco: a moldura de colchetes desliza (translateX) até a etapa atual
-  // e as demais ficam esmaecidas (opacity). Padrão de foco inspirado no TrueFocus do React Bits, reescrito.
+  // Progresso do pedido: pílula com o estado atual e trilha de quatro segmentos.
+  // Legível sobre fundo escuro (padrão) e claro (plain); sem moldura nem texto miúdo.
   import { t, type Key, type Locale } from "../lib/i18n";
   let { locale, status, size = "md", plain = false }: {
     locale: Locale; status: string; size?: "sm" | "md" | "lg"; plain?: boolean;
   } = $props();
   const STAGES = ["recebido", "preparando", "saiu", "entregue"] as const;
   const index = $derived(STAGES.indexOf(status as (typeof STAGES)[number]));
+  const label = $derived(
+    index < 0 ? t(locale, "flap_cancelado") : t(locale, `status_${status}` as Key),
+  );
 </script>
 
-<span class="stage {size} t-{status}" class:plain>
-  <span class="visually-hidden">{t(locale, `status_${status}` as Key)}</span>
-  {#if index < 0}
-    <span class="stage-cancel" aria-hidden="true">{t(locale, "flap_cancelado")}</span>
-  {:else}
-    <span class="stage-row" aria-hidden="true">
-      <i class="stage-frame" style="transform:translateX({index * 100}%)"><b></b><b></b><b></b><b></b></i>
-      {#each STAGES as stage, i (stage)}
-        <span class="stage-word" class:on={i === index}>{t(locale, `flap_${stage}` as Key)}</span>
-      {/each}
-    </span>
-  {/if}
+<span class="stage {size} t-{status}" class:plain role="img" aria-label={label}>
+  <span class="stage-pill" aria-hidden="true"><i class="stage-dot"></i>{label}</span>
+  <span class="stage-track" aria-hidden="true">
+    {#each STAGES as stage, i (stage)}
+      <i class="stage-seg" class:done={index >= 0 && i <= index}></i>
+    {/each}
+  </span>
 </span>

@@ -2,6 +2,12 @@
 
 ## 1.1.0 — 2026-12-21
 
+- Final-customer polish: the landing proof is now a light, spacious orders board
+  (channel mark, customer, total, status pill and four-segment progress track),
+  the corner-bracket status frame was retired everywhere (landing, sign-in,
+  interactive proof and order ticket), and the new-store step-by-step takes the
+  main area instead of squeezing into the conversation rail.
+
 - WhatsApp-first multichannel commerce: official Meta Cloud API as the main channel, Telegram kept as optional, one conversational engine, unified inbox with channel badge and filters, per-channel reports, signed and idempotent webhooks, 24 h window with template fallback.
 - Optional ecosystem webhook notifies a sibling system of new orders, HMAC-signed.
 

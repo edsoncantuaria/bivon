@@ -1,22 +1,30 @@
-/* Etapas com moldura de foco: só transform/opacity; reduced-motion remove a transição (regra global). */
-.stage{display:inline-flex;--st-fs:11px;--st-c:var(--on-ink);color:var(--st-c);font-family:var(--mono);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
-.stage.sm{--st-fs:10px}.stage.lg{--st-fs:12px}
-.stage-row{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));font-size:var(--st-fs);width:100%;min-width:288px}
-.stage-word{padding:9px 6px;text-align:center;opacity:.34;transition:opacity .3s var(--ease);white-space:nowrap}
-.stage-word.on{opacity:1}
-.stage-frame{position:absolute;left:0;top:0;bottom:0;width:25%;pointer-events:none;transition:transform .4s var(--ease)}
-.stage-frame b{position:absolute;width:9px;height:9px;border:0 solid var(--st-c)}
-.stage-frame b:nth-child(1){left:1px;top:1px;border-width:2px 0 0 2px}
-.stage-frame b:nth-child(2){right:1px;top:1px;border-width:2px 2px 0 0}
-.stage-frame b:nth-child(3){left:1px;bottom:1px;border-width:0 0 2px 2px}
-.stage-frame b:nth-child(4){right:1px;bottom:1px;border-width:0 2px 2px 0}
-.stage-cancel{font-size:var(--st-fs);padding:9px 6px;text-decoration:line-through}
-.stage.t-preparando{--st-c:#F2B84B}.stage.t-saiu{--st-c:#86B9F7}.stage.t-entregue{--st-c:var(--lime)}.stage.t-cancelado{--st-c:#9AA08C}
-.stage.t-recebido{--st-c:var(--on-ink)}
-/* sobre fundo claro (ficha do app e placa da prova): tira de tinta com texto claro */
-.stage.plain{background:var(--ink);border-radius:4px;width:100%}
-@media (max-width:560px){
-  .stage-row{min-width:0;font-size:9px}
-  .stage{letter-spacing:0}
-  .stage-word{padding:9px 1px}
-}
+/* Progresso do pedido: pílula de estado + trilha de segmentos. Só cor/opacity na
+   transição; reduced-motion remove a transição (regra global em base.css). */
+.stage{display:flex;flex-direction:column;gap:9px;width:100%;min-width:0;
+  --st-bright:#EEF2DC;--st-ink:#4B5320;--st-fs:13.5px}
+.stage.sm{--st-fs:12.5px;gap:7px}
+.stage.lg{--st-fs:15px}
+.stage.t-recebido{--st-bright:#D2F03C;--st-ink:#4B5320}
+.stage.t-preparando{--st-bright:#F2B84B;--st-ink:#8A5A00}
+.stage.t-saiu{--st-bright:#86B9F7;--st-ink:#1D4F91}
+.stage.t-entregue{--st-bright:#7BD88F;--st-ink:#1F6B3A}
+.stage.t-cancelado{--st-bright:#B9BEAA;--st-ink:#5B5F55}
+.stage-pill{display:inline-flex;align-items:center;gap:7px;align-self:flex-start;
+  font-size:var(--st-fs);font-weight:700;line-height:1.25;letter-spacing:-.01em;
+  padding:5px 12px;border-radius:999px;color:var(--on-ink);
+  background:rgba(238,242,220,.1);border:1px solid rgba(238,242,220,.22);
+  transition:background .35s var(--ease),color .35s var(--ease),border-color .35s var(--ease)}
+.stage-dot{width:8px;height:8px;border-radius:50%;background:var(--st-bright);flex:none;
+  transition:background .35s var(--ease)}
+.stage-track{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;width:100%}
+.stage-seg{height:5px;border-radius:999px;background:rgba(238,242,220,.18);
+  transition:background .45s var(--ease)}
+.stage-seg.done{background:var(--st-bright)}
+/* sobre fundo claro (cartão da landing, ficha do pedido, placa da prova) */
+.stage.plain .stage-pill{color:var(--st-ink);
+  background:color-mix(in srgb,var(--st-ink) 11%,#FFFFFF);
+  border-color:color-mix(in srgb,var(--st-ink) 30%,#FFFFFF)}
+.stage.plain .stage-dot{background:var(--st-ink)}
+.stage.plain .stage-seg{background:#E3E6D8}
+.stage.plain .stage-seg.done{background:var(--st-ink)}
+.stage.t-cancelado .stage-pill{text-decoration:line-through}

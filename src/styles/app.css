@@ -49,8 +49,8 @@
 .num{text-align:right}
 .thumb,.thumb-empty{width:44px;height:44px;border-radius:var(--r);object-fit:cover;border:1px solid var(--line)}
 .thumb-empty{display:grid;place-items:center;color:var(--muted);background:var(--bg)}
-.status-badge{display:inline-flex;align-items:center;gap:6px;font-weight:650;font-size:12px;padding:2px 8px;border-radius:3px;
-  background:var(--surface);border:1px solid currentColor;white-space:nowrap}
+.status-badge{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:12.5px;padding:4px 11px;border-radius:999px;
+  background:color-mix(in srgb,currentColor 10%,#FFFFFF);border:1px solid color-mix(in srgb,currentColor 32%,#FFFFFF);white-space:nowrap}
 .st-recebido{color:var(--st-recebido)}.st-preparando{color:var(--st-preparando)}.st-saiu{color:var(--st-saiu)}
 .st-entregue{color:var(--st-entregue)}.st-cancelado{color:var(--st-cancelado)}
 .st-cancelado{text-decoration:line-through}
@@ -102,7 +102,7 @@
 .drawer-head{display:flex;justify-content:space-between;align-items:center}
 /* ficha do pedido */
 .orders-layout{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;align-items:start}
-.ticket{background:var(--surface);border:1px solid var(--ink);border-radius:var(--notch);padding:14px;display:flex;flex-direction:column;gap:10px}
+.ticket{background:var(--surface);border:1px solid var(--line-strong);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 16px 40px rgba(18,21,10,.1)}
 .ticket-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .ticket-items{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
 .ticket-items li{display:flex;justify-content:space-between;gap:10px}
@@ -118,14 +118,26 @@
 .report-cell strong{font:700 18px var(--mono)}
 .report-top{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
 .report-top li{display:flex;justify-content:space-between}
+/* sem conversa ainda: o passo a passo ocupa a área principal, sem aperto na coluna */
+.conversas.onboarding{grid-template-columns:minmax(0,1fr)}
+.conversas.onboarding .thread-pane{display:none}
+.conversas.onboarding .conv-rail{max-width:840px;width:100%;margin:0 auto;min-height:0;
+  background:transparent;border:0;padding:8px 0}
+.conversas.onboarding .conv-rail>h2,.conversas.onboarding .conv-rail .picker{display:none}
 /* passo a passo da loja nova */
-.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
-.step{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;background:var(--bg)}
-.step.done{opacity:.7}
-.step-mark{width:26px;height:26px;border-radius:4px;display:grid;place-items:center;background:var(--surface);border:1px solid var(--line-strong);flex:none;font:700 12px var(--mono)}
+.empty-block{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:26px;
+  display:flex;flex-direction:column;gap:8px;box-shadow:0 16px 40px rgba(18,21,10,.08)}
+.empty-block h3{font-size:19px}
+.empty-block>p{margin-bottom:10px;font-size:14.5px}
+@media (max-width:560px){.empty-block{padding:20px 16px}.step{padding:14px}}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.step{display:flex;align-items:center;gap:14px;border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:var(--surface)}
+.step.done{opacity:.72}
+.step-mark{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--bg);border:1px solid var(--line-strong);flex:none;font:700 13px var(--mono)}
 .step.done .step-mark{background:var(--ink);color:var(--lime);border-color:var(--ink)}
-.step-text{flex:1;display:flex;flex-direction:column}
-.step-text small{color:var(--muted)}
+.step-text{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.step-text strong{font-size:15px}
+.step-text small{color:var(--muted);font-size:13.5px}
 .store-state{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .paused-bar{display:flex;align-items:center;gap:10px;background:var(--lime);border:1px solid var(--ink);border-radius:var(--r);padding:8px 12px;font-weight:650}
 /* colapso das abas em largura intermediária: só ícones, rótulo sai da visão mas fica no aria-label;
