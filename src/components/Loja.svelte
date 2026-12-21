@@ -6,11 +6,14 @@
   import PhotoField from "./PhotoField.svelte";
   import Modal from "./Modal.svelte";
   import Info from "./Info.svelte";
+  import Switch from "./Switch.svelte";
+  import Download from "@lucide/svelte/icons/download";
+  import Pause from "@lucide/svelte/icons/pause";
 
-  let { locale, store, config, toast, onSaved, onDeleted }: {
+  let { locale, store, config, toast, onSaved, onDeleted, onchanged }: {
     locale: Locale; store: Store | null; config: AppConfig | null;
     toast: (msg: string) => void;
-    onSaved: (store: Store) => void; onDeleted: () => void;
+    onSaved: (store: Store) => void; onDeleted: () => void; onchanged: () => void;
   } = $props();
 
   let name = $state("");
@@ -29,6 +32,8 @@
   let error = $state("");
   let confirmDeleteStore = $state(false);
   let confirmDisconnect = $state(false);
+  let confirmFaq = $state<Faq | null>(null);
+  let paused = $state(false);
 
   $effect(() => {
     name = store?.name ?? "";
@@ -38,6 +43,7 @@
     fee = ((store?.deliveryFeeCents ?? 0) / 100).toFixed(2).replace(".", ",");
     minOrder = ((store?.minOrderCents ?? 0) / 100).toFixed(2).replace(".", ",");
     logo = null; logoRemoved = false; token = "";
+    paused = store?.paused ?? false;
     if (store) void loadFaqs(store.id);
     else faqs = [];
   });
@@ -114,6 +120,19 @@
       error = errorText(locale, e instanceof ApiError ? e.code : "generic");
     }
   }
+  async function setPaused(next: boolean) {
+    if (!store) return;
+    error = "";
+    try {
+      const data = await api<{ store: Store }>(`/api/stores/${store.id}/pause`, json({ paused: next }));
+      onSaved(data.store);
+      toast(t(locale, next ? "toastPaused" : "toastResumed"));
+      onchanged();
+    } catch (e) {
+      paused = !next;
+      error = errorText(locale, e instanceof ApiError ? e.code : "generic");
+    }
+  }
   async function saveFaq(event: Event) {
     event.preventDefault();
     if (!store) return;
@@ -164,7 +183,11 @@
 <section class="panel-section">
   <header class="section-head">
     <h2>{store ? t(locale, "store") : t(locale, "setupTitle")}</h2>
+    {#if store}
+      <Switch bind:checked={paused} label={t(locale, paused ? "resumeStore" : "pauseStore")} onchange={setPaused} />
+    {/if}
   </header>
+  {#if store?.paused}<p class="paused-bar"><Pause size={16} aria-hidden="true" />{t(locale, "pausedBanner")}</p>{/if}
   {#if !store}<p class="muted">{t(locale, "setupText")}</p>{/if}
   {#if error}<p class="form-error" role="alert">{error}</p>{/if}
 
@@ -227,6 +250,13 @@
         </div>
 
         <div class="card stack-form">
+          <h3>{t(locale, "backupTitle")}</h3>
+          <p class="muted">{t(locale, "backupText")}</p>
+          <a class="btn ghost" href={`/api/stores/${store.id}/export.json`}>
+            <Download size={16} aria-hidden="true" />{t(locale, "backupJson")}</a>
+        </div>
+
+        <div class="card stack-form">
           <h3>{t(locale, "faqTitle")}
             <Info text={t(locale, "faqHint")} label={t(locale, "faqTitle")} /></h3>
           <p class="muted">{config?.openRouterConfigured ? t(locale, "aiOn") : t(locale, "aiOff")}</p>
@@ -238,7 +268,7 @@
                   <button type="button" class="link-btn"
                     onclick={() => { editingFaq = faq; faqQuestion = faq.question; faqAnswer = faq.answer; }}>
                     {t(locale, "edit")}</button>
-                  <button type="button" class="link-btn danger-text" onclick={() => deleteFaq(faq)}>
+                  <button type="button" class="link-btn danger-text" onclick={() => (confirmFaq = faq)}>
                     {t(locale, "delete")}</button>
                 </span>
               </li>
@@ -259,7 +289,7 @@
 </section>
 
 {#if confirmDeleteStore}
-  <Modal title={t(locale, "deleteConfirmTitle")} onclose={() => (confirmDeleteStore = false)}>
+  <Modal danger title={t(locale, "deleteConfirmTitle")} onclose={() => (confirmDeleteStore = false)}>
     <p>{t(locale, "deleteConfirmText")}</p>
     <div class="modal-actions">
       <button type="button" class="btn ghost" onclick={() => (confirmDeleteStore = false)}>{t(locale, "cancel")}</button>
@@ -268,11 +298,21 @@
   </Modal>
 {/if}
 {#if confirmDisconnect}
-  <Modal title={t(locale, "disconnectBot")} onclose={() => (confirmDisconnect = false)}>
-    <p>{t(locale, "botNotConnected")}</p>
+  <Modal danger title={t(locale, "disconnectBot")} onclose={() => (confirmDisconnect = false)}>
+    <p>{t(locale, "disconnectText")}</p>
     <div class="modal-actions">
       <button type="button" class="btn ghost" onclick={() => (confirmDisconnect = false)}>{t(locale, "cancel")}</button>
       <button type="button" class="btn danger" onclick={disconnectBot}>{t(locale, "disconnectBot")}</button>
+    </div>
+  </Modal>
+{/if}
+{#if confirmFaq}
+  <Modal danger title={t(locale, "faqDeleteTitle")} onclose={() => (confirmFaq = null)}>
+    <p>{t(locale, "faqDeleteText")}</p>
+    <div class="modal-actions">
+      <button type="button" class="btn ghost" onclick={() => (confirmFaq = null)}>{t(locale, "cancel")}</button>
+      <button type="button" class="btn danger"
+        onclick={() => { const faq = confirmFaq; confirmFaq = null; if (faq) void deleteFaq(faq); }}>{t(locale, "delete")}</button>
     </div>
   </Modal>
 {/if}

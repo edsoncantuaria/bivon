@@ -1,7 +1,8 @@
 <script lang="ts">
-  import { api, type AppConfig, type Store, type User } from "./lib/api";
+  import { api, type AppConfig, type Counters, type Store, type User } from "./lib/api";
   import { t, type Locale } from "./lib/i18n";
   import { normalizeLocale } from "../shared/core";
+  import Check from "@lucide/svelte/icons/check";
   import Landing from "./components/Landing.svelte";
   import Auth from "./components/Auth.svelte";
   import Conversas from "./components/Conversas.svelte";
@@ -9,8 +10,7 @@
   import Pedidos from "./components/Pedidos.svelte";
   import Loja from "./components/Loja.svelte";
   import Cobranca from "./components/Cobranca.svelte";
-  import Picker from "./components/Picker.svelte";
-  import LanguagePicker from "./components/LanguagePicker.svelte";
+  import Topbar from "./components/Topbar.svelte";
 
   let locale = $state<Locale>(normalizeLocale(localStorage.getItem("bivon-locale") ?? "pt-BR"));
   let user = $state<User | null>(null);
@@ -22,18 +22,12 @@
   let authMode = $state("register");
   let toasts = $state<{ id: number; text: string }[]>([]);
   let loading = $state(true);
+  let counters = $state<Counters | null>(null);
   const resetToken = new URLSearchParams(location.search).get("reset") ?? "";
   if (resetToken) screen = "auth";
 
   const store = $derived(stores.find((s) => s.id === storeId) ?? null);
   const providers = $derived(config?.providers ?? { stripe: false, mercadopago: false });
-  const nav = [
-    { id: "conversas", label: "conversations", icon: "◉" },
-    { id: "catalogo", label: "catalog", icon: "▦" },
-    { id: "pedidos", label: "orders", icon: "▤" },
-    { id: "loja", label: "store", icon: "⌂" },
-    { id: "cobranca", label: "billing", icon: "◈" },
-  ] as const;
 
   function toast(text: string) {
     const id = Date.now() + Math.random();
@@ -63,6 +57,16 @@
       }
     })();
   });
+  async function refreshCounters() {
+    if (!storeId) { counters = null; return; }
+    try { counters = await api<Counters>(`/api/stores/${storeId}/counters`); } catch { counters = null; }
+  }
+  $effect(() => {
+    void storeId; void view;
+    void refreshCounters();
+    const id = window.setInterval(() => void refreshCounters(), 15000);
+    return () => window.clearInterval(id);
+  });
   async function onAuth(next: User) {
     user = next;
     screen = "app";
@@ -89,68 +93,28 @@
   }
 </script>
 
-{#if !user}
-<div class="locale-corner">
-  <LanguagePicker label={t(locale, "language")} value={locale} onchange={setLocale} options={[
-    { value: "pt-BR", code: "PT", name: "Português" },
-    { value: "en", code: "EN", name: "English" },
-    { value: "es", code: "ES", name: "Español" },
-  ]} />
-</div>
-{/if}
-
 {#if loading}
   <main class="auth-wrap"><p class="muted">{t(locale, "loading")}</p></main>
 {:else if !user && screen === "auth"}
-  <Auth {locale} initialMode={authMode} {resetToken} onauth={onAuth}
+  <Auth {locale} initialMode={authMode} {resetToken} onauth={onAuth} onlocale={setLocale}
     onback={() => (screen = "landing")} />
 {:else if !user}
-  <Landing {locale} {config}
+  <Landing {locale} {config} onlocale={setLocale}
     onstart={() => { authMode = "register"; screen = "auth"; }}
     onlogin={() => { authMode = "login"; screen = "auth"; }} />
 {:else}
   <div class="shell">
-    <aside class="rail">
-      <div class="rail-brand">
-        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
-        <span class="brand-name">Bivon</span>
-      </div>
-      {#if stores.length > 0}
-        <Picker label={t(locale, "chooseStore")} value={String(storeId ?? "")}
-          onchange={(value) => { storeId = Number(value); }}
-          extraLabel={t(locale, "newStore")}
-          onextra={() => { storeId = null; view = "loja"; }}
-          options={stores.map((s) => ({ value: String(s.id), label: s.name }))} />
-      {/if}
-      <nav class="rail-nav" aria-label="Bivon">
-        <span class="rail-fio" aria-hidden="true"></span>
-        {#each nav as item (item.id)}
-          <button type="button" class="rail-item" class:active={view === item.id}
-            aria-current={view === item.id ? "page" : undefined}
-            onclick={() => (view = item.id)}>
-            <span class="rail-node" aria-hidden="true">{item.icon}</span>
-            <span>{t(locale, item.label)}</span>
-          </button>
-        {/each}
-      </nav>
-      <div class="rail-locale">
-        <LanguagePicker align="start" drop="up" label={t(locale, "language")} value={locale} onchange={setLocale} options={[
-          { value: "pt-BR", code: "PT", name: "Português" },
-          { value: "en", code: "EN", name: "English" },
-          { value: "es", code: "ES", name: "Español" },
-        ]} />
-      </div>
-      <div class="rail-user">
-        <span>{user.name}</span>
-        <button type="button" class="link-btn" onclick={logout}>{t(locale, "logout")}</button>
-      </div>
-    </aside>
+    <Topbar {locale} {user} {stores} {storeId} {view} {counters}
+      onview={(id) => (view = id)} onstore={(id) => { storeId = id; }}
+      onnewstore={() => { storeId = null; view = "loja"; }}
+      onlocale={setLocale} onlogout={logout} />
 
     <main class="main-pane">
       {#if view === "loja" || !store}
-        <Loja {locale} {store} {config} {toast} onSaved={onStoreSaved} onDeleted={onStoreDeleted} />
+        <Loja {locale} {store} {config} {toast} onSaved={onStoreSaved} onDeleted={onStoreDeleted}
+          onchanged={refreshCounters} />
       {:else if view === "conversas"}
-        <Conversas {locale} {store} {providers} {toast} onGoCatalog={() => (view = "catalogo")} />
+        <Conversas {locale} {store} {counters} {providers} {toast} onview={(id) => (view = id)} />
       {:else if view === "catalogo"}
         <Catalogo {locale} {store} {toast} />
       {:else if view === "pedidos"}
@@ -159,22 +123,11 @@
         <Cobranca {locale} {user} {config} {toast} />
       {/if}
     </main>
-
-    <nav class="bottom-bar" aria-label="Bivon">
-      {#each nav as item (item.id)}
-        <button type="button" class:active={view === item.id}
-          aria-current={view === item.id ? "page" : undefined}
-          onclick={() => (view = item.id)}>
-          <span aria-hidden="true">{item.icon}</span>
-          <small>{t(locale, item.label)}</small>
-        </button>
-      {/each}
-    </nav>
   </div>
 {/if}
 
 <div class="toast-stack" aria-live="polite">
   {#each toasts as item (item.id)}
-    <p class="toast"><span class="fio-dot" aria-hidden="true"></span>{item.text}</p>
+    <p class="toast"><Check size={16} aria-hidden="true" />{item.text}</p>
   {/each}
 </div>

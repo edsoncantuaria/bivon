@@ -4,6 +4,9 @@
   import { formatMoney, parseMoneyToCents } from "../../shared/core";
   import Picker from "./Picker.svelte";
   import Modal from "./Modal.svelte";
+  import StatusFlap from "./StatusFlap.svelte";
+  import Printer from "@lucide/svelte/icons/printer";
+  import CreditCard from "@lucide/svelte/icons/credit-card";
 
   let { locale, order, providers, onchanged, toast }: {
     locale: Locale; order: Order;
@@ -13,16 +16,13 @@
 
   let note = $derived(order.note);
   let payOpen = $state(false);
+  let confirmCancel = $state(false);
   let provider = $state("mercadopago");
   let installments = $state("1");
   let amount = $state("");
   let error = $state("");
 
   const NEXT: Record<string, string> = { recebido: "preparando", preparando: "saiu", saiu: "entregue" };
-  const ICONS: Record<string, string> = {
-    recebido: "●", preparando: "◐", saiu: "➤", entregue: "✓", cancelado: "✕",
-  };
-  const statusLabel = (s: string) => t(locale, `status_${s}` as Key);
   const remaining = $derived(order.totalCents - order.paidCents);
 
   async function patch(body: Record<string, unknown>) {
@@ -66,9 +66,7 @@
       <strong>{t(locale, "order")} #{order.id}</strong>
       <span class="muted"> · {order.customerName || "—"}</span>
     </div>
-    <span class="status-badge st-{order.status}">
-      <span aria-hidden="true">{ICONS[order.status] ?? "●"}</span> {statusLabel(order.status)}
-    </span>
+    <StatusFlap {locale} status={order.status} size="lg" />
   </header>
   <ul class="ticket-items">
     {#each order.items as line (line.id)}
@@ -99,11 +97,11 @@
       </button>
     {/if}
     {#if remaining > 0 && (providers.stripe || providers.mercadopago)}
-      <button type="button" class="btn ghost" onclick={() => (payOpen = true)}>{t(locale, "payOrder")}</button>
+      <button type="button" class="btn ghost" onclick={() => (payOpen = true)}><CreditCard size={16} aria-hidden="true" />{t(locale, "payOrder")}</button>
     {/if}
-    <button type="button" class="btn ghost" onclick={printTicket}>{t(locale, "printTicket")}</button>
+    <button type="button" class="btn ghost" onclick={printTicket}><Printer size={16} aria-hidden="true" />{t(locale, "printTicket")}</button>
     {#if order.status !== "entregue" && order.status !== "cancelado"}
-      <button type="button" class="btn ghost danger-text" onclick={() => patch({ status: "cancelado" })}>
+      <button type="button" class="btn ghost danger-text" onclick={() => (confirmCancel = true)}>
         {t(locale, "cancelOrder")}
       </button>
     {/if}
@@ -125,6 +123,17 @@
     <div class="modal-actions">
       <button type="button" class="btn ghost" onclick={() => (payOpen = false)}>{t(locale, "cancel")}</button>
       <button type="button" class="btn primary" onclick={pay}>{t(locale, "payOrder")}</button>
+    </div>
+  </Modal>
+{/if}
+
+{#if confirmCancel}
+  <Modal danger title={t(locale, "cancelOrderTitle")} onclose={() => (confirmCancel = false)}>
+    <p>{t(locale, "cancelOrderText")}</p>
+    <div class="modal-actions">
+      <button type="button" class="btn ghost" onclick={() => (confirmCancel = false)}>{t(locale, "keepOrder")}</button>
+      <button type="button" class="btn danger"
+        onclick={() => { confirmCancel = false; void patch({ status: "cancelado" }); }}>{t(locale, "cancelOrder")}</button>
     </div>
   </Modal>
 {/if}

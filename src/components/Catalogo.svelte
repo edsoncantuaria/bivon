@@ -5,6 +5,11 @@
   import Picker from "./Picker.svelte";
   import PhotoField from "./PhotoField.svelte";
   import Modal from "./Modal.svelte";
+  import Switch from "./Switch.svelte";
+  import ImageIcon from "@lucide/svelte/icons/image";
+  import Check from "@lucide/svelte/icons/check";
+  import X from "@lucide/svelte/icons/x";
+  import Plus from "@lucide/svelte/icons/plus";
 
   let { locale, store, toast }: { locale: Locale; store: Store; toast: (msg: string) => void } = $props();
 
@@ -110,7 +115,7 @@
 <section class="panel-section">
   <header class="section-head">
     <h2>{t(locale, "catalog")}</h2>
-    <button type="button" class="btn primary" onclick={() => openItem(null)}>{t(locale, "newItem")}</button>
+    <button type="button" class="btn primary" onclick={() => openItem(null)}><Plus size={16} aria-hidden="true" />{t(locale, "newItem")}</button>
   </header>
   {#if error}<p class="form-error" role="alert">{error}</p>{/if}
   {#if loading}<p class="muted">{t(locale, "loading")}</p>{/if}
@@ -130,7 +135,7 @@
       <ul class="simple-list">
         {#each categories as cat (cat.id)}
           <li>
-            <span><span class="conv-node" aria-hidden="true"></span> {cat.name}</span>
+            <span>{cat.name}</span>
             <span class="row-actions">
               <button type="button" class="link-btn" onclick={() => { editingCat = cat; catName = cat.name; }}>
                 {t(locale, "edit")}</button>
@@ -160,7 +165,7 @@
                   {#if item.hasPhoto}
                     <img class="thumb" src={`/api/items/${item.id}/photo`} alt={item.name} />
                   {:else}
-                    <span class="thumb-empty" aria-hidden="true"><span class="fio-dot"></span></span>
+                    <span class="thumb-empty" aria-hidden="true"><ImageIcon size={18} /></span>
                   {/if}
                 </td>
                 <td><strong>{item.name}</strong>
@@ -169,7 +174,7 @@
                 <td class="num money">{formatMoney(item.priceCents, locale)}</td>
                 <td class="num">{item.stock < 0 ? t(locale, "unlimited") : item.stock}</td>
                 <td><span class="status-badge" class:st-entregue={item.available} class:st-cancelado={!item.available}>
-                  {item.available ? `✓ ${t(locale, "available")}` : `✕ ${t(locale, "unavailable")}`}</span></td>
+                  {#if item.available}<Check size={13} aria-hidden="true" />{t(locale, "available")}{:else}<X size={13} aria-hidden="true" />{t(locale, "unavailable")}{/if}</span></td>
                 <td class="row-actions">
                   <button type="button" class="link-btn" onclick={() => openItem(item)}>{t(locale, "edit")}</button>
                   <button type="button" class="link-btn danger-text"
@@ -206,10 +211,7 @@
         { value: "", label: t(locale, "noCategory") },
         ...categories.map((c) => ({ value: String(c.id), label: c.name })),
       ]} />
-      <label class="check-row">
-        <input type="checkbox" bind:checked={itemAvailable} />
-        <span>{t(locale, "itemAvailable")}</span>
-      </label>
+      <Switch bind:checked={itemAvailable} label={t(locale, "itemAvailable")} />
       {#if error}<p class="form-error" role="alert">{error}</p>{/if}
       <div class="modal-actions">
         <button type="button" class="btn ghost" onclick={() => (itemOpen = false)}>{t(locale, "cancel")}</button>
@@ -220,7 +222,7 @@
 {/if}
 
 {#if confirmDelete}
-  <Modal title={`${t(locale, "delete")} · ${confirmDelete.name}`} onclose={() => (confirmDelete = null)}>
+  <Modal danger title={`${t(locale, "delete")} · ${confirmDelete.name}`} onclose={() => (confirmDelete = null)}>
     <p>{t(locale, "deleteConfirmText")}</p>
     <div class="modal-actions">
       <button type="button" class="btn ghost" onclick={() => (confirmDelete = null)}>{t(locale, "cancel")}</button>

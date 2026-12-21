@@ -6,8 +6,11 @@ import {
 import {
   askOpenRouter, decryptSecret, openRouterConfigured, telegramApiBase, telegramSendMessage,
 } from "./providers.js";
-import { cartSubtotal, formatMoney, normalizeLocale, orderTotal, type CartLine, type Locale } from "../shared/core.js";
+import {
+  canTransition, cartSubtotal, formatMoney, normalizeLocale, orderTotal, type CartLine, type Locale,
+} from "../shared/core.js";
 import { tryOrderPaymentLink } from "./billing.js";
+import { restockOrder } from "./orders.js";
 
 interface BotState {
   cart: Record<string, number>;
@@ -46,6 +49,10 @@ const TEXTS = {
     aiUnknown: "Essa informação não está confirmada na loja. Quer falar com um atendente?",
     humanOn: "Pronto, um atendente da loja foi chamado. A resposta chega por aqui mesmo.",
     humanOff: "Atendimento automático ativo de novo. Use o menu ou pergunte por aqui.",
+    closed: "A loja pausou os pedidos por agora. O catálogo continua aberto e dúvidas seguem por aqui.",
+    cancelMine: "Cancelar este pedido",
+    orderCancelledMine: (id: number) => `Pedido #${id} cancelado. Os itens voltaram para o estoque.`,
+    cannotCancel: (id: number) => `O pedido #${id} já está em preparo e não pode mais ser cancelado por aqui. Fale com um atendente.`,
     cancelled: "Pedido cancelado por aqui. Carrinho continua guardado.",
     statusNames: { recebido: "recebido", preparando: "preparando", saiu: "saiu para entrega", entregue: "entregue", cancelado: "cancelado" } as Record<string, string>,
     statusUpdate: (id: number, status: string) => `Atualização do pedido #${id}: ${status}.`,
@@ -79,6 +86,10 @@ const TEXTS = {
     aiUnknown: "That information is not confirmed by the store. Want to talk to a person?",
     humanOn: "Done, a person from the store was called. The reply arrives right here.",
     humanOff: "Automatic service is on again. Use the menu or ask here.",
+    closed: "The store paused orders for now. The catalog stays open and questions are still answered here.",
+    cancelMine: "Cancel this order",
+    orderCancelledMine: (id: number) => `Order #${id} cancelled. The items went back to stock.`,
+    cannotCancel: (id: number) => `Order #${id} is already being prepared and cannot be cancelled here. Talk to a person.`,
     cancelled: "Order cancelled here. Cart is still saved.",
     statusNames: { recebido: "received", preparando: "being prepared", saiu: "out for delivery", entregue: "delivered", cancelado: "cancelled" } as Record<string, string>,
     statusUpdate: (id: number, status: string) => `Update on order #${id}: ${status}.`,
@@ -112,6 +123,10 @@ const TEXTS = {
     aiUnknown: "Esa información no está confirmada en la tienda. ¿Quieres hablar con una persona?",
     humanOn: "Listo, una persona de la tienda fue llamada. La respuesta llega por aquí mismo.",
     humanOff: "El servicio automático está activo de nuevo. Usa el menú o pregunta por aquí.",
+    closed: "La tienda pausó los pedidos por ahora. El catálogo sigue abierto y las dudas se responden por aquí.",
+    cancelMine: "Cancelar este pedido",
+    orderCancelledMine: (id: number) => `Pedido #${id} cancelado. Los productos volvieron al stock.`,
+    cannotCancel: (id: number) => `El pedido #${id} ya está en preparación y no se puede cancelar por aquí. Habla con una persona.`,
     cancelled: "Pedido cancelado por aquí. Carrito sigue guardado.",
     statusNames: { recebido: "recibido", preparando: "preparando", saiu: "salió a entrega", entregue: "entregado", cancelado: "cancelado" } as Record<string, string>,
     statusUpdate: (id: number, status: string) => `Actualización del pedido #${id}: ${status}.`,
@@ -233,6 +248,7 @@ async function showSummary(
 async function confirmOrder(
   ctx: Context, store: StoreRow, conv: ConversationRow, state: BotState, t: Texts,
 ): Promise<void> {
+  if (store.paused === 1) { await reply(ctx, conv, t.closed, menuKeyboard(t)); return; }
   const lines = cartLines(store, state);
   if (lines.length === 0) { await reply(ctx, conv, t.cartEmpty, menuKeyboard(t)); return; }
   for (const line of lines) {
@@ -359,7 +375,8 @@ export async function handleTelegramUpdate(store: StoreRow, token: string, updat
       state.cart = {}; saveState(conv, state);
       await reply(ctx, conv, t.cartEmpty, menuKeyboard(t));
     } else if (data === "menu:checkout") {
-      if (cartLines(store, state).length === 0) await reply(ctx, conv, t.cartEmpty, menuKeyboard(t));
+      if (store.paused === 1) await reply(ctx, conv, t.closed, menuKeyboard(t));
+      else if (cartLines(store, state).length === 0) await reply(ctx, conv, t.cartEmpty, menuKeyboard(t));
       else await reply(ctx, conv, cartText(store, state, t),
         new InlineKeyboard().text(t.delivery, "ful:delivery").row().text(t.pickup, "ful:pickup"));
     } else if (data === "ful:delivery" || data === "ful:pickup") {
@@ -375,6 +392,8 @@ export async function handleTelegramUpdate(store: StoreRow, token: string, updat
     else if (data === "menu:cancel") {
       state.step = "idle"; saveState(conv, state);
       await reply(ctx, conv, t.cancelled, menuKeyboard(t));
+    } else if (data.startsWith("ord:cancel:")) {
+      await cancelOwnOrder(ctx, store, conv, Number(data.slice(11)), t);
     } else if (data.startsWith("cat:")) {
       const items = all<ItemRow>(
         "SELECT * FROM items WHERE store_id = ? AND category_id = ? AND available = 1 ORDER BY name",
@@ -447,7 +466,24 @@ async function showLastOrder(ctx: Context, store: StoreRow, conv: ConversationRo
     "SELECT * FROM orders WHERE store_id = ? AND chat_id = ? ORDER BY id DESC LIMIT 1", store.id, conv.chat_id);
   if (!order) { await reply(ctx, conv, t.noOrder, menuKeyboard(t)); return; }
   const status = t.statusNames[order.status] ?? order.status;
-  await reply(ctx, conv, t.orderStatus(order.id, status, formatMoney(order.total_cents, store.locale)), menuKeyboard(t));
+  const kb = menuKeyboard(t);
+  if (order.status === "recebido") kb.row().text(t.cancelMine, `ord:cancel:${order.id}`);
+  await reply(ctx, conv, t.orderStatus(order.id, status, formatMoney(order.total_cents, store.locale)), kb);
+}
+async function cancelOwnOrder(
+  ctx: Context, store: StoreRow, conv: ConversationRow, orderId: number, t: Texts,
+): Promise<void> {
+  const order = one<OrderRow>(
+    "SELECT * FROM orders WHERE id = ? AND store_id = ? AND chat_id = ?", orderId, store.id, conv.chat_id);
+  if (!order) { await reply(ctx, conv, t.noOrder, menuKeyboard(t)); return; }
+  if (!canTransition(order.status, "cancelado") || order.status !== "recebido") {
+    await reply(ctx, conv, t.cannotCancel(order.id), menuKeyboard(t));
+    return;
+  }
+  run("UPDATE orders SET status = 'cancelado', updated_at = ? WHERE id = ?", nowIso(), order.id);
+  restockOrder(order.id);
+  run("UPDATE conversations SET unread = unread + 1 WHERE id = ?", conv.id);
+  await reply(ctx, conv, t.orderCancelledMine(order.id), menuKeyboard(t));
 }
 async function requestHuman(ctx: Context, conv: ConversationRow, t: Texts): Promise<void> {
   run("UPDATE conversations SET mode = 'human', unread = unread + 1 WHERE id = ?", conv.id);

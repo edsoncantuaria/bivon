@@ -1,12 +1,13 @@
 # Bivon
 
-Store on Telegram, without losing the thread. Bivon gives each store its own
+Telegram orders, from catalog to doorstep. Bivon gives each store its own
 Telegram bot for orders and support: catalog with photos, cart, checkout with
 delivery or pickup, an order ticket with status notices, FAQ answers restricted
 to the store's own catalog and FAQ base, and a human handoff inbox where the
 owner replies from the panel through the bot.
 
 ![Landing](docs/assets/landing-1440.png)
+![Landing 390](docs/assets/landing-390.png)
 ![Live conversation with order ticket](docs/assets/conversas-1440.png)
 ![Orders](docs/assets/pedidos-1440.png)
 ![Mobile conversation](docs/assets/conversas-390.png)
@@ -67,6 +68,16 @@ npm test           # unit and API tests
 npm run test:e2e   # full flow in Chromium
 npm run screenshots
 ```
+
+## Production checklist
+
+- `NODE_ENV=production` (set in the `Dockerfile`): on boot, the server prints warnings for `APP_URL` without
+  HTTPS (session cookie loses `Secure`), `APP_ENCRYPTION_KEY` under 32 characters, missing `SMTP_HOST`, and any
+  `TELEGRAM_API_BASE`, `OPENROUTER_BASE_URL`, `STRIPE_API_BASE` or `MERCADO_PAGO_API_BASE` pointing away from the real provider.
+- The Telegram token is pasted in the panel and stored encrypted; it never goes in an env file, a log or a backup.
+- Provider doubles live only in `scripts/` and tests. The app has no seed, no demo account and no demo payment mode.
+- Per store: pause/resume orders (Store), CSV of orders (Orders) and a full JSON backup with photos (Store).
+  Customers can cancel their own order from the bot while it is still `received`.
 
 ## Deploy
 

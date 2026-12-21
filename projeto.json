@@ -1,34 +1,42 @@
 {
   "nome": "Bivon",
   "slug": "bivon",
-  "descricao": "Loja no Telegram: catálogo, pedido e suporte no mesmo fio de conversa, com ficha de pedido destacável. O fio único costura a landing, o painel e o mobile.",
+  "renovacao": "11/42 — identidade 11 (substitui ameixa-magenta/Instrument Sans/fio com nós)",
+  "descricao": "Loja no Telegram: catálogo, pedido e suporte no mesmo chat, com acompanhamento do pedido num painel de partidas (split-flap).",
+  "conceito": "Painel de partidas: cada pedido é uma linha de placa mecânica que vira de RECEBIDO a ENTREGUE. A landing prova a regra real (mínimo, taxa, total) e depois vira o status no painel; o app repete o mesmo movimento na mudança de status.",
+  "fingerprint": {
+    "layout_composicao": "Landing em faixas de largura total: hero chartreuse com manchete à esquerda e painel de partidas preto (4 linhas de pedido) ocupando a direita/abaixo; prova interativa 'monte o pedido' em duas colunas assimétricas (itens | placa de total) com regra real de shared/core; trilho de 4 etapas horizontal; planos em linhas tabulares (não cartões). Sem hero centralizado, sem rio de conversa, sem fio vertical.",
+    "tipografia": "Chivo variável (títulos 800, texto 400–600, entrelinha apertada) + Chivo Mono variável para números, #pedido, preços e placas. Arquivos locais woff2, OFL, sem CDN.",
+    "cor_campo": "Campo chartreuse #D2F03C chapado no hero e no rodapé; tinta oliva-preta #12150A nas placas, topbar e texto; app em neutro #F5F6F1 com branco; acento só lima sobre tinta e verde-oliva #3F5A0E em links/foco sobre claro. Estados com ícone+rótulo: entregue #1F6B3A, preparando #8A5A00, saiu #1D4F91, cancelado #5B5F55.",
+    "forma": "Quina vincada: retângulos com 3 cantos de 10px e 1 canto reto de 2px (mensagens, placas, cartões de prova); botões e campos com raio 6px; peças do painel são tiles retangulares com dobradiça central. Sem pílula, sem rabicho de balão, sem picote.",
+    "navegacao": "Barra superior única (landing: logo, âncoras Prova/Etapas/Planos, bandeiras, Entrar; app: seletor de loja em combobox, abas Conversas/Pedidos/Catálogo/Loja/Cobrança com contadores vivos de não lidas e pedidos novos, bandeiras, menu do usuário). No celular 390 vira barra inferior com os mesmos contadores. Escolha por operação de bot: triagem por contador no topo e largura total para caixa de conversa + fila de pedidos.",
+    "movimento": "Interação-assinatura split-flap: letras viram com rotateX em duas metades quando o status do pedido muda (landing, tabela de pedidos e ficha). 120–180 ms por letra, escalonado, só transform/opacity; prefers-reduced-motion troca o texto sem animar; IntersectionObserver inicia o painel ao entrar na tela."
+  },
+  "diferenca_vs_irmaos": {
+    "Bazex": "layout, tipografia, cor, forma, movimento diferem (5/6); nav barra superior vs rio.",
+    "Rivta": "layout, tipografia, cor, forma, navegação, movimento (6/6).",
+    "Tovena": "layout, tipografia, cor, forma, movimento (5/6).",
+    "Relvo": "layout, tipografia, cor, forma, movimento (5/6); navegação também é barra superior.",
+    "Verla": "layout, tipografia, cor, forma, navegação, movimento (6/6).",
+    "Zelink": "layout, tipografia, cor (lima aqui é campo, lá é nó sobre verde profundo), forma, navegação, movimento (6/6)."
+  },
   "paleta": {
-    "campo": { "ameixa_magenta": "#4A0E2E", "ameixa_profunda": "#32081F", "cartao_campo": "#5C173C", "linha_campo": "#7E3A5C", "fio": "#8A4A68", "texto_campo": "#F0D7E3", "texto_apagado_campo": "#D9A9C2" },
-    "acao": { "magenta_sobre_campo": "#E85D9E", "magenta_sobre_papel": "#9D1450", "magenta_forte": "#7E0E40", "rosa_claro": "#F3C6DA" },
-    "papel": { "papel": "#F8F8FA", "papel_puro": "#FFFFFF", "fundo_neutro_frio": "#E9EAF0", "tinta": "#1B1620", "tinta_apagada": "#57505E", "linha": "#D8D5DE", "linha_forte": "#B9B3C4" },
-    "estados": { "entregue_verde_ameixa": "#2E6B4F", "preparando_ocre": "#7A4A12", "saiu_petroleo": "#0E5A6D", "cancelado_grafite_riscado": "#5A5566" }
+    "campo": { "chartreuse": "#D2F03C", "chartreuse_escuro": "#B8D82A", "chartreuse_texto": "#12150A" },
+    "tinta": { "tinta": "#12150A", "tinta_2": "#1C2010", "linha_tinta": "#2F3519", "texto_sobre_tinta": "#EEF2DC", "apagado_sobre_tinta": "#A3AB86" },
+    "app": { "fundo": "#F5F6F1", "superficie": "#FFFFFF", "linha": "#DDE0D3", "linha_forte": "#B9BEAA", "texto": "#161A0D", "texto_apagado": "#565C46", "acento_claro": "#3F5A0E" },
+    "estados": { "recebido": "#4B5320", "preparando": "#8A5A00", "saiu": "#1D4F91", "entregue": "#1F6B3A", "cancelado": "#5B5F55", "perigo": "#A3321C" }
   },
   "fontes": {
-    "familia_unica": "Instrument Sans",
-    "variavel_wght": "400 700",
-    "arquivos_locais": ["public/fonts/instrument-sans-latin.woff2", "public/fonts/instrument-sans-latin-ext.woff2"],
+    "display_ui": "Chivo Variable",
+    "mono": "Chivo Mono Variable",
+    "arquivos_locais": ["public/fonts/chivo-latin-wght-normal.woff2", "public/fonts/chivo-latin-ext-wght-normal.woff2", "public/fonts/chivo-mono-latin-wght-normal.woff2", "public/fonts/chivo-mono-latin-ext-wght-normal.woff2"],
     "licenca": "OFL 1.1 (public/fonts/OFL.txt)",
-    "display_tracking": "-0.02em",
     "cdn_runtime": false
   },
-  "forma": "Retangular, raio 6–8px. Sem pílula, sem balão com rabicho. Ficha de pedido em papel claro com picote (borda perfurada via máscara radial-gradient).",
-  "navegacao": {
-    "landing": "Fio vertical contínuo do topo ao footer; nós de menu (Catálogo, Pedido, Ajuda, Atendente) clicáveis que rolam até a seção; cartões e ficha escolados no fio, nós acendem em magenta ao entrar na tela.",
-    "app_logado": "Trilho de conversas/navegação no campo ameixa-magenta profunda com texto claro e fio com nós; magenta contido em ação, foco e nós; conteúdo principal neutro frio denso.",
-    "mobile": "Fio encostado na margem esquerda como espinha; nós e ficha empilham à direita; CTA de entrada em largura total; barra inferior no campo."
+  "icones": {
+    "pacote": "@lucide/svelte (Inbox, PackageCheck, Tags, SlidersHorizontal, Wallet, LogOut, Pause, Play, Download, X, Plus, Check)",
+    "marca_propria": "Placa de partida: quadrado tinta com duas abas de flap em lima formando a letra B; favicon, landing, login, app, README e og."
   },
-  "anti_padrao": "Sem fundo branco genérico na landing, sem Inter/Arial, sem azul padrão, sem hero de duas colunas, sem grade de cartões iguais, sem balão de conversa com rabicho (Bazex), sem arco de horizonte (Trivon), sem trilha com carimbo (Rivta), sem lima. A diferença do Bivon: forma retangular, fio vertical com nós, ficha de papel e magenta.",
-  "campo": "ameixa-magenta profunda #4A0E2E → #32081F ocupando a landing do topo ao footer; no app logado, o campo fica na navegação (trilho e barra inferior).",
-  "layout": {
-    "landing": ["hero com manchete em papel sobre o campo", "nós de menu no fio", "quatro nós (catálogo, carrinho, suporte, humano) alternando no fio", "ficha de pedido demo em papel com picote, destacável", "como o pedido anda", "planos sobre papel"],
-    "app": ["trilho 228px no campo", "conversas com fio central e nós", "ficha do pedido em papel com picote", "tabelas densas neutras", "barra inferior no campo no mobile"]
-  },
-  "movimento": "Somente transform/opacity, reversível; nós acendem em magenta via IntersectionObserver; ficha destaca com translate/rotate leve ao confirmar; prefers-reduced-motion mostra estado final sem transição.",
-  "tema": { "theme_color": "#4A0E2E", "selecao": "#E85D9E sobre #32081F", "favicon": "fio com nós magenta sobre campo ameixa" },
-  "demo": "Ficha de pedido da landing é demonstração rotulada como exemplo, sem preço inventado."
+  "tema": { "theme_color": "#D2F03C", "selecao": "#12150A sobre #D2F03C", "favicon": "placa B lima sobre tinta" },
+  "demo": "A prova da landing usa itens rotulados 'exemplo' e a regra real de shared/core (subtotal, taxa de entrega, pedido mínimo). Nenhum preço real é prometido."
 }

@@ -1,13 +1,14 @@
 <script lang="ts">
-  import { api, ApiError, json, type Conversation, type Message, type Order, type Store } from "../lib/api";
+  import { api, ApiError, json, type Conversation, type Counters, type Message, type Order, type Store } from "../lib/api";
   import { errorText, t, type Locale } from "../lib/i18n";
   import OrderTicket from "./OrderTicket.svelte";
+  import Onboarding from "./Onboarding.svelte";
 
-  let { locale, store, providers, toast, onGoCatalog }: {
-    locale: Locale; store: Store;
+  let { locale, store, counters, providers, toast, onview }: {
+    locale: Locale; store: Store; counters: Counters | null;
     providers: { stripe: boolean; mercadopago: boolean };
     toast: (msg: string) => void;
-    onGoCatalog?: () => void;
+    onview: (id: string) => void;
   } = $props();
 
   let conversations = $state<Conversation[]>([]);
@@ -63,6 +64,7 @@
       const data = await api<{ conversation: Conversation; messages: Message[]; orders: Order[] }>(
         `/api/conversations/${id}`);
       messages = data.messages;
+      requestAnimationFrame(() => { const th = document.querySelector('.thread'); if (th) th.scrollTop = th.scrollHeight; });
       orders = data.orders;
       mode = data.conversation.mode;
       conversations = conversations.map((c) => (c.id === id ? { ...c, unread: 0, mode } : c));
@@ -112,18 +114,12 @@
     <h2>{t(locale, "welcomeBack")}</h2>
     {#if loading}<p class="muted">{t(locale, "loading")}</p>
     {:else if conversations.length === 0}
-      <div class="empty-block">
-        <p class="empty-note">{t(locale, "inboxEmpty")}</p>
-        {#if onGoCatalog}
-          <button type="button" class="btn primary" onclick={onGoCatalog}>{t(locale, "openCatalog")}</button>
-        {/if}
-      </div>
+      <Onboarding {locale} {store} {counters} {onview} />
     {/if}
     <div class="conv-list">
       {#each conversations as conv (conv.id)}
         <button type="button" class="conv-item" class:active={conv.id === selectedId}
           onclick={() => select(conv.id)}>
-          <span class="conv-node" aria-hidden="true"></span>
           <span class="conv-meta">
             <strong>{conv.customerName || conv.chatId}</strong>
             <small>{conv.mode === "human" ? t(locale, "modeHuman") : t(locale, "modeBot")}
@@ -160,7 +156,6 @@
         </div>
       </header>
       <div class="thread">
-        <div class="thread-fio" aria-hidden="true"></div>
         {#if !showAllMessages && messages.length > 6}
           <button type="button" class="btn ghost thread-more" onclick={() => (showAllMessages = true)}>{t(locale, "previousMessages")} ({messages.length - 6})</button>
         {/if}
@@ -168,8 +163,7 @@
           {#if i === 0 || dayKey(message.createdAt) !== dayKey(visibleMessages[i - 1]?.createdAt ?? message.createdAt)}
             <p class="day-break">{dayLabel(message.createdAt)}</p>
           {/if}
-          <div class="msg" class:out={message.direction === "out"}>
-            <span class="msg-node" aria-hidden="true"></span>
+          <div class="msg" class:out={message.direction === "out"} class:owner={message.sender === "owner"}>
             <div class="msg-body">
               <small>{senderLabel(message.sender)} · {shortTime(message.createdAt)}</small>
               <p>{#each linkParts(message.text) as part, j (j)}{#if part.url}<a class="msg-link" href={part.url} target="_blank" rel="noopener">{linkLabel(part.url)}</a>{:else}{part.text}{/if}{/each}</p>

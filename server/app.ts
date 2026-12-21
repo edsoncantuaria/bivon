@@ -5,7 +5,7 @@ import {
   type ConversationRow, type MessageRow, type OrderItemRow, type OrderRow, type StoreRow, type UserRow,
 } from "./db.js";
 import {
-  SESSION_COOKIE, err, jsonBody, publicUser, rateLimited, requireUser, sha, str,
+  SESSION_COOKIE, cookieSecure, err, jsonBody, publicUser, rateLimited, requireUser, sha, str,
 } from "./http.js";
 import {
   encryptionConfigured, openRouterConfigured, paymentProviders, sendResetEmail, smtpConfigured,
@@ -13,6 +13,8 @@ import {
 } from "./providers.js";
 import { registerStores, ownStore, publicStore } from "./stores.js";
 import { registerBilling } from "./billing.js";
+import { restockOrder } from "./orders.js";
+import { registerReports } from "./reports.js";
 import {
   handleTelegramUpdate, humanOffMessage, logMessage, notifyCustomer, orderStatusMessage, storeBotToken,
 } from "./bot.js";
@@ -35,9 +37,8 @@ function startSession(c: Context, userId: number): void {
   const token = randomBytes(32).toString("hex");
   run("INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)",
     sha(token), userId, Date.now() + 30 * 24 * 3600_000);
-  const secure = (process.env.APP_URL ?? "").startsWith("https://") ? "; Secure" : "";
   c.header("Set-Cookie",
-    `${SESSION_COOKIE}=${token}; HttpOnly; Path=/; SameSite=Lax; Max-Age=${30 * 24 * 3600}${secure}`);
+    `${SESSION_COOKIE}=${token}; HttpOnly; Path=/; SameSite=Lax; Max-Age=${30 * 24 * 3600}${cookieSecure()}`);
 }
 
 app.get("/api/health", (c) => c.json({ ok: true, app: "bivon" }));
@@ -81,7 +82,7 @@ app.post("/api/auth/logout", (c) => {
   const cookie = c.req.header("cookie") ?? "";
   const match = cookie.split(";").map((p) => p.trim()).find((p) => p.startsWith(`${SESSION_COOKIE}=`));
   if (match) run("DELETE FROM sessions WHERE token_hash = ?", sha(match.slice(SESSION_COOKIE.length + 1)));
-  c.header("Set-Cookie", `${SESSION_COOKIE}=; HttpOnly; Path=/; SameSite=Lax; Max-Age=0`);
+  c.header("Set-Cookie", `${SESSION_COOKIE}=; HttpOnly; Path=/; SameSite=Lax; Max-Age=0${cookieSecure()}`);
   return c.json({ ok: true });
 });
 app.get("/api/auth/me", (c) => {
@@ -286,12 +287,7 @@ app.patch("/api/orders/:id", async (c) => {
     if (!canTransition(order.status, status)) return err(c, "status-transition-invalid", 409);
     run("UPDATE orders SET status = ?, note = ?, updated_at = ? WHERE id = ?",
       status, note, nowIso(), order.id);
-    if (status === "cancelado") {
-      const lines = all<OrderItemRow>("SELECT * FROM order_items WHERE order_id = ?", order.id);
-      for (const line of lines) {
-        if (line.item_id) run("UPDATE items SET stock = stock + ? WHERE id = ? AND stock >= 0", line.qty, line.item_id);
-      }
-    }
+    if (status === "cancelado") restockOrder(order.id);
     const updated = one<OrderRow>("SELECT * FROM orders WHERE id = ?", order.id) as OrderRow;
     const store = one<StoreRow>("SELECT * FROM stores WHERE id = ?", order.store_id) as StoreRow;
     const message = orderStatusMessage(store, updated);
@@ -307,4 +303,5 @@ app.patch("/api/orders/:id", async (c) => {
 });
 
 registerStores(app);
+registerReports(app);
 registerBilling(app, { requireUser, err, rateLimited, jsonBody, str });

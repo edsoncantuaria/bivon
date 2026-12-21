@@ -1,9 +1,13 @@
 <script lang="ts">
-  import { api, ApiError, type Order, type Store } from "../lib/api";
+  import { api, ApiError, type Order, type Report, type Store } from "../lib/api";
   import { errorText, t, type Key, type Locale } from "../lib/i18n";
   import { formatMoney, ORDER_STATUSES } from "../../shared/core";
   import Picker from "./Picker.svelte";
   import OrderTicket from "./OrderTicket.svelte";
+  import StatusBadge from "./StatusBadge.svelte";
+  import Modal from "./Modal.svelte";
+  import Download from "@lucide/svelte/icons/download";
+  import ChartColumn from "@lucide/svelte/icons/chart-column";
 
   let { locale, store, providers, toast }: {
     locale: Locale; store: Store;
@@ -17,9 +21,14 @@
   let error = $state("");
   let loading = $state(true);
   const selected = $derived(orders.find((o) => o.id === selectedId) ?? null);
-  const ICONS: Record<string, string> = {
-    recebido: "●", preparando: "◐", saiu: "➤", entregue: "✓", cancelado: "✕",
-  };
+  let report = $state<Report | null>(null);
+  let reportOpen = $state(false);
+  async function openReport() {
+    reportOpen = true;
+    try { report = await api<Report>(`/api/stores/${store.id}/report`); } catch (e) {
+      error = errorText(locale, e instanceof ApiError ? e.code : "generic");
+    }
+  }
 
   async function load() {
     loading = true;
@@ -48,7 +57,8 @@
         { value: "", label: t(locale, "allStatuses") },
         ...ORDER_STATUSES.map((s) => ({ value: s, label: t(locale, `status_${s}` as Key) })),
       ]} />
-      <a class="btn ghost" href={`/api/stores/${store.id}/orders.csv`}>{t(locale, "exportCsv")}</a>
+      <button type="button" class="btn ghost" onclick={openReport}><ChartColumn size={16} aria-hidden="true" />{t(locale, "reportOpen")}</button>
+      <a class="btn ghost" href={`/api/stores/${store.id}/orders.csv`}><Download size={16} aria-hidden="true" />{t(locale, "exportCsv")}</a>
     </div>
   </header>
   {#if error}<p class="form-error" role="alert">{error}</p>{/if}
@@ -68,9 +78,7 @@
             <tr class:selected={order.id === selectedId} onclick={() => (selectedId = order.id)}>
               <td><strong>#{order.id}</strong></td>
               <td>{order.customerName || "—"}</td>
-              <td><span class="status-badge st-{order.status}">
-                <span aria-hidden="true">{ICONS[order.status]}</span>
-                {t(locale, `status_${order.status}` as Key)}</span></td>
+              <td><StatusBadge {locale} status={order.status} /></td>
               <td>{order.fulfillment === "delivery" ? t(locale, "delivery") : t(locale, "pickup")}</td>
               <td class="num money">{formatMoney(order.totalCents, locale)}</td>
               <td class="num money">{formatMoney(order.paidCents, locale)}</td>
@@ -89,3 +97,27 @@
     </div>
   </div>
 </section>
+
+{#if reportOpen}
+  <Modal title={t(locale, "reportTitle")} onclose={() => (reportOpen = false)}>
+    {#if !report}<p class="muted">{t(locale, "loading")}</p>
+    {:else if ORDER_STATUSES.every((s) => (report?.byStatus[s] ?? 0) === 0)}
+      <p class="empty-note">{t(locale, "reportEmpty")}</p>
+    {:else}
+      <div class="report-grid">
+        {#each ORDER_STATUSES as s (s)}
+          <div class="report-cell"><span>{t(locale, `status_${s}` as Key)}</span><strong>{report.byStatus[s] ?? 0}</strong></div>
+        {/each}
+        <div class="report-cell"><span>{t(locale, "reportDelivered")}</span><strong>{formatMoney(report.deliveredCents, locale)}</strong></div>
+        <div class="report-cell"><span>{t(locale, "reportInProgress")}</span><strong>{formatMoney(report.openCents, locale)}</strong></div>
+        <div class="report-cell"><span>{t(locale, "reportPaid")}</span><strong>{formatMoney(report.paidCents, locale)}</strong></div>
+      </div>
+      {#if report.topItems.length > 0}
+        <h3>{t(locale, "reportTop")}</h3>
+        <ul class="report-top">
+          {#each report.topItems as top (top.name)}<li><span>{top.name}</span><span class="mono">{top.qty}×</span></li>{/each}
+        </ul>
+      {/if}
+    {/if}
+  </Modal>
+{/if}

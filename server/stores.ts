@@ -16,7 +16,8 @@ export function publicStore(s: StoreRow) {
     id: s.id, name: s.name, description: s.description, hours: s.hours, locale: s.locale,
     deliveryFeeCents: s.delivery_fee_cents, minOrderCents: s.min_order_cents,
     hasLogo: Boolean(s.logo), botConfigured: Boolean(s.bot_token_enc),
-    botUsername: s.bot_username, webhookStatus: s.webhook_status, createdAt: s.created_at,
+    botUsername: s.bot_username, webhookStatus: s.webhook_status, paused: s.paused === 1,
+    createdAt: s.created_at,
   };
 }
 export function ownStore(c: Context, userId: number, param = "id"): StoreRow | undefined {
@@ -94,6 +95,17 @@ export function registerStores(app: Hono): void {
     } else if (f.removeLogo) {
       run("UPDATE stores SET logo_mime = NULL, logo = NULL WHERE id = ?", store.id);
     }
+    const updated = one<StoreRow>("SELECT * FROM stores WHERE id = ?", store.id) as StoreRow;
+    return c.json({ store: publicStore(updated) });
+  });
+
+  app.post("/api/stores/:id/pause", async (c) => {
+    const user = requireUser(c);
+    if (!user) return err(c, "unauthorized", 401);
+    const store = ownStore(c, user.id);
+    if (!store) return err(c, "not-found", 404);
+    const body = await jsonBody(c);
+    run("UPDATE stores SET paused = ? WHERE id = ?", body["paused"] === true ? 1 : 0, store.id);
     const updated = one<StoreRow>("SELECT * FROM stores WHERE id = ?", store.id) as StoreRow;
     return c.json({ store: publicStore(updated) });
   });
