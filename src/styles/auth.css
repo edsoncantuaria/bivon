@@ -3,7 +3,7 @@
 .auth-side .brand{color:var(--on-ink)}
 .auth-board{display:flex;flex-direction:column;gap:14px;max-width:420px}
 .auth-board strong{font-size:clamp(26px,3vw,40px);letter-spacing:-.04em;line-height:1.02;color:var(--lime)}
-.auth-board div{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--ink-line);padding-top:12px}
+.auth-board div{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--ink-line);padding-top:12px}
 .auth-board .mono{color:var(--lime);font-weight:700}
 .auth-board small{color:var(--on-ink-dim)}
 .auth-main{background:var(--lime);display:flex;flex-direction:column;padding:24px 32px}

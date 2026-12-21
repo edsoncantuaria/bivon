@@ -1,0 +1,22 @@
+/* Etapas com moldura de foco: só transform/opacity; reduced-motion remove a transição (regra global). */
+.stage{display:inline-flex;--st-fs:11px;--st-c:var(--on-ink);color:var(--st-c);font-family:var(--mono);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.stage.sm{--st-fs:10px}.stage.lg{--st-fs:12px}
+.stage-row{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));font-size:var(--st-fs);width:100%;min-width:288px}
+.stage-word{padding:9px 6px;text-align:center;opacity:.34;transition:opacity .3s var(--ease);white-space:nowrap}
+.stage-word.on{opacity:1}
+.stage-frame{position:absolute;left:0;top:0;bottom:0;width:25%;pointer-events:none;transition:transform .4s var(--ease)}
+.stage-frame b{position:absolute;width:9px;height:9px;border:0 solid var(--st-c)}
+.stage-frame b:nth-child(1){left:1px;top:1px;border-width:2px 0 0 2px}
+.stage-frame b:nth-child(2){right:1px;top:1px;border-width:2px 2px 0 0}
+.stage-frame b:nth-child(3){left:1px;bottom:1px;border-width:0 0 2px 2px}
+.stage-frame b:nth-child(4){right:1px;bottom:1px;border-width:0 2px 2px 0}
+.stage-cancel{font-size:var(--st-fs);padding:9px 6px;text-decoration:line-through}
+.stage.t-preparando{--st-c:#F2B84B}.stage.t-saiu{--st-c:#86B9F7}.stage.t-entregue{--st-c:var(--lime)}.stage.t-cancelado{--st-c:#9AA08C}
+.stage.t-recebido{--st-c:var(--on-ink)}
+/* sobre fundo claro (ficha do app e placa da prova): tira de tinta com texto claro */
+.stage.plain{background:var(--ink);border-radius:4px;width:100%}
+@media (max-width:560px){
+  .stage-row{min-width:0;font-size:9px}
+  .stage{letter-spacing:0}
+  .stage-word{padding:9px 1px}
+}

@@ -2,7 +2,7 @@
   import { onDestroy } from "svelte";
   import { t, type Key, type Locale } from "../lib/i18n";
   import { whenVisible } from "../lib/reveal";
-  import Flap from "./Flap.svelte";
+  import StageFocus from "./StageFocus.svelte";
 
   let { locale }: { locale: Locale } = $props();
   const ORDER = ["recebido", "preparando", "saiu", "entregue"] as const;
@@ -27,7 +27,6 @@
     timer = window.setInterval(advance, 2300);
   }
   onDestroy(() => window.clearInterval(timer));
-  const statusKey = (step: number) => `flap_${ORDER[step]}` as Key;
 </script>
 
 <section class="board on-dark" aria-label={t(locale, "boardTitle")} use:whenVisible={start}>
@@ -35,16 +34,12 @@
     <strong>{t(locale, "boardTitle")}</strong>
     <span class="mono">{t(locale, "boardNote")}</span>
   </header>
-  <div class="board-cols mono" aria-hidden="true">
-    <span>{t(locale, "boardCol1")}</span><span>{t(locale, "boardCol2")}</span>
-  </div>
   <ul class="board-rows">
     {#each rows as row (row.id)}
       <li>
         <span class="board-id mono">#{row.id}</span>
         <span class="board-item">{row.qty}× {t(locale, row.item as Key)}</span>
-        <Flap text={t(locale, statusKey(row.step))} width={10}
-          label={t(locale, `status_${ORDER[row.step]}` as Key)} tone="t-{ORDER[row.step]} xl" />
+        <StageFocus {locale} status={ORDER[row.step] ?? "recebido"} />
       </li>
     {/each}
   </ul>

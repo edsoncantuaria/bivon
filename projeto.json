@@ -2,15 +2,15 @@
   "nome": "Bivon",
   "slug": "bivon",
   "renovacao": "11/42 — identidade 11 (substitui ameixa-magenta/Instrument Sans/fio com nós)",
-  "descricao": "Loja no Telegram: catálogo, pedido e suporte no mesmo chat, com acompanhamento do pedido num painel de partidas (split-flap).",
-  "conceito": "Painel de partidas: cada pedido é uma linha de placa mecânica que vira de RECEBIDO a ENTREGUE. A landing prova a regra real (mínimo, taxa, total) e depois vira o status no painel; o app repete o mesmo movimento na mudança de status.",
+  "descricao": "Loja no Telegram: catálogo, pedido e suporte no mesmo chat, com acompanhamento do pedido num painel de remessas com moldura de foco.",
+  "conceito": "Painel de remessas: cada pedido é uma linha com as quatro etapas e uma moldura de foco em colchetes que desliza até a etapa atual. A landing prova a regra real (mínimo, taxa, total) e depois move a moldura; o app repete o movimento na ficha do pedido.",
   "fingerprint": {
     "layout_composicao": "Landing em faixas de largura total: hero chartreuse com manchete à esquerda e painel de partidas preto (4 linhas de pedido) ocupando a direita/abaixo; prova interativa 'monte o pedido' em duas colunas assimétricas (itens | placa de total) com regra real de shared/core; trilho de 4 etapas horizontal; planos em linhas tabulares (não cartões). Sem hero centralizado, sem rio de conversa, sem fio vertical.",
     "tipografia": "Chivo variável (títulos 800, texto 400–600, entrelinha apertada) + Chivo Mono variável para números, #pedido, preços e placas. Arquivos locais woff2, OFL, sem CDN.",
     "cor_campo": "Campo chartreuse #D2F03C chapado no hero e no rodapé; tinta oliva-preta #12150A nas placas, topbar e texto; app em neutro #F5F6F1 com branco; acento só lima sobre tinta e verde-oliva #3F5A0E em links/foco sobre claro. Estados com ícone+rótulo: entregue #1F6B3A, preparando #8A5A00, saiu #1D4F91, cancelado #5B5F55.",
-    "forma": "Quina vincada: retângulos com 3 cantos de 10px e 1 canto reto de 2px (mensagens, placas, cartões de prova); botões e campos com raio 6px; peças do painel são tiles retangulares com dobradiça central. Sem pílula, sem rabicho de balão, sem picote.",
+    "forma": "Quina vincada: retângulos com 3 cantos de 10px e 1 canto reto de 2px (mensagens, placas, cartões de prova); botões e campos com raio 6px; etapas em tira de tinta com colchetes de canto. Sem pílula, sem rabicho de balão, sem picote.",
     "navegacao": "Barra superior única (landing: logo, âncoras Prova/Etapas/Planos, bandeiras, Entrar; app: seletor de loja em combobox, abas Conversas/Pedidos/Catálogo/Loja/Cobrança com contadores vivos de não lidas e pedidos novos, bandeiras, menu do usuário). No celular 390 vira barra inferior com os mesmos contadores. Escolha por operação de bot: triagem por contador no topo e largura total para caixa de conversa + fila de pedidos.",
-    "movimento": "Interação-assinatura split-flap: letras viram com rotateX em duas metades quando o status do pedido muda (landing, tabela de pedidos e ficha). 120–180 ms por letra, escalonado, só transform/opacity; prefers-reduced-motion troca o texto sem animar; IntersectionObserver inicia o painel ao entrar na tela."
+    "movimento": "Interação-assinatura moldura de foco (padrão TrueFocus do React Bits, reescrito): colchetes de canto deslizam por translateX até a etapa atual enquanto as demais esmaecem por opacity (350–400 ms); só transform/opacity; prefers-reduced-motion remove a transição; IntersectionObserver inicia o painel ao entrar na tela. SplitFlapText descartado por já ter sido usado no Mirton."
   },
   "diferenca_vs_irmaos": {
     "Bazex": "layout, tipografia, cor, forma, movimento diferem (5/6); nav barra superior vs rio.",
@@ -35,8 +35,8 @@
   },
   "icones": {
     "pacote": "@lucide/svelte (Inbox, PackageCheck, Tags, SlidersHorizontal, Wallet, LogOut, Pause, Play, Download, X, Plus, Check)",
-    "marca_propria": "Placa de partida: quadrado tinta com duas abas de flap em lima formando a letra B; favicon, landing, login, app, README e og."
+    "marca_propria": "Quadrado tinta com duas abas em lima formando a letra B; favicon, landing, login, app e og.png."
   },
-  "tema": { "theme_color": "#D2F03C", "selecao": "#12150A sobre #D2F03C", "favicon": "placa B lima sobre tinta" },
+  "tema": { "og": "public/og.png (1200x630, gerado por scripts/og.mjs)", "theme_color": "#D2F03C", "selecao": "#12150A sobre #D2F03C", "favicon": "placa B lima sobre tinta" },
   "demo": "A prova da landing usa itens rotulados 'exemplo' e a regra real de shared/core (subtotal, taxa de entrega, pedido mínimo). Nenhum preço real é prometido."
 }
