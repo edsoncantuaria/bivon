@@ -15,6 +15,16 @@ export function productionWarnings(env: NodeJS.ProcessEnv = process.env): string
     const value = env[name];
     if (value && value !== real) warnings.push(`${name} aponta para um dublê: use só em teste.`);
   }
+  const wa = ["WHATSAPP_TOKEN", "WHATSAPP_APP_SECRET", "WHATSAPP_VERIFY_TOKEN"];
+  const missing = wa.filter((name) => !env[name]);
+  if (missing.length > 0 && missing.length < wa.length) {
+    warnings.push(`WhatsApp pela metade: faltam ${missing.join(", ")}. Sem as três, o canal não conecta nem recebe.`);
+  }
+  if (env["WHATSAPP_APP_SECRET"] && !appUrl.startsWith("https://")) {
+    warnings.push("WhatsApp exige webhook em https: ajuste APP_URL antes de cadastrar a URL na Meta.");
+  }
+  const graph = env["WHATSAPP_API_BASE"];
+  if (graph && graph !== "https://graph.facebook.com") warnings.push("WHATSAPP_API_BASE aponta para um dublê: use só em teste.");
   if (!env["SMTP_HOST"]) warnings.push("SMTP_HOST vazio: recuperação de senha por e-mail indisponível.");
   return warnings;
 }

@@ -1,6 +1,7 @@
 import "./styles/base.css";
 import "./styles/stage.css";
 import "./styles/app.css";
+import "./styles/channels.css";
 import "./styles/landing.css";
 import "./styles/auth.css";
 import { mount } from "svelte";

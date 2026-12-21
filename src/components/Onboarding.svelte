@@ -9,7 +9,7 @@
 
   const steps = $derived([
     { key: "onbStore", text: "onbStoreText", done: true, view: "loja" },
-    { key: "onbBot", text: "onbBotText", done: store.botConfigured, view: "loja" },
+    { key: "onbWa", text: "onbWaText", done: store.channels.whatsapp !== "disconnected", view: "loja" },
     { key: "onbItem", text: "onbItemText", done: (counters?.items ?? 0) > 0, view: "catalogo" },
     { key: "onbFaq", text: "onbFaqText", done: (counters?.faqs ?? 0) > 0, view: "loja" },
     { key: "onbTest", text: "onbTestText", done: (counters?.conversations ?? 0) > 0, view: "" },

@@ -36,6 +36,7 @@
       if (data.notification === "sent") toast(t(locale, "notifySent"));
       else if (data.notification === "failed") toast(t(locale, "notifyFailed"));
       else if (data.notification === "no-bot") toast(t(locale, "notifyNoBot"));
+      else if (data.notification === "window-closed") toast(t(locale, "notifyWindowClosed"));
     } catch (e) {
       error = errorText(locale, e instanceof ApiError ? e.code : "generic");
     }

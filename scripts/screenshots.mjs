@@ -3,6 +3,7 @@ import { spawn } from "node:child_process";
 import { copyFileSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { deflateSync } from "node:zlib";
 import { DatabaseSync } from "node:sqlite";
+import { createHmac } from "node:crypto";
 
 const PORT = 8898;
 const MOCK_PORT = 8899;
@@ -105,17 +106,9 @@ try {
   const browser = await chromium.launch();
   const widths = [390, 768, 1366, 1440];
 
-  for (const width of widths) {
-    const page = await browser.newPage({ viewport: { width, height: width < 800 ? 844 : 900 } });
-    await page.goto(base);
-    await page.waitForTimeout(700);
-    await page.screenshot({ path: `${OUT}/landing-${width}.png` });
-    await page.close();
-  }
-
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   await page.goto(base);
-  await page.getByRole("button", { name: "Abrir loja no Telegram" }).click();
+  await page.getByRole("button", { name: "Abrir loja no WhatsApp" }).click();
   await page.getByLabel("Nome").fill("Dona Exemplo");
   await page.getByLabel("E-mail").fill("capturas@bivon.example.com");
   await page.getByLabel("Senha").fill("senha-forte-123");
@@ -155,7 +148,10 @@ try {
   await page.waitForTimeout(4700);
   await page.screenshot({ path: `${OUT}/catalogo-1440.png` });
 
-  await page.getByRole("button", { name: /Loja/ }).first().click();
+  await page.getByRole("button", { name: "Loja", exact: true }).click();
+  await page.getByLabel("ID do número (Phone number ID)").fill("200000000000007");
+  await page.getByRole("button", { name: "Conectar WhatsApp" }).click();
+  await page.getByText("Canal conectado.").waitFor();
   await page.getByLabel("Token do BotFather").fill("123456789:AAEabcdefghijklmnopqrstuvwxyz012345");
   await page.getByRole("button", { name: "Conectar bot" }).click();
   await page.getByText("Webhook ativo").waitFor();
@@ -189,11 +185,36 @@ try {
   await send(cb("menu:confirm"));
   await send(msg("Vocês entregam no domingo?"));
 
+  let waSeq = 1;
+  const waSend = async (message) => {
+    const raw = JSON.stringify({ object: "whatsapp_business_account", entry: [{ id: "waba", changes: [{ field: "messages", value: { messaging_product: "whatsapp", metadata: { phone_number_id: "200000000000007" }, contacts: [{ wa_id: "5521988887777", profile: { name: "Cliente Zap" } }], messages: [{ from: "5521988887777", id: `wamid.shot.${waSeq++}`, ...message }] } }] }] });
+    const sig = `sha256=${createHmac("sha256", "e2e-whatsapp-app-secret").update(raw).digest("hex")}`;
+    const res = await fetch(`${base}/api/whatsapp/webhook`, { method: "POST", headers: { "Content-Type": "application/json", "x-hub-signature-256": sig }, body: raw });
+    if (!res.ok) throw new Error(`whatsapp webhook ${res.status}`);
+  };
+  const waAct = (id) => ({ type: "interactive", interactive: { type: "list_reply", list_reply: { id, title: id } } });
+  await waSend({ type: "text", text: { body: "oi" } });
+  await waSend(waAct("menu:catalog"));
+  await waSend(waAct(`cat:${catalog.categories[0].id}`));
+  await waSend(waAct(`item:${catalog.items[0].id}`));
+  await waSend(waAct(`item:${catalog.items[0].id}`));
+  await waSend(waAct("menu:checkout"));
+  await waSend(waAct("ful:pickup"));
+  await waSend(waAct("menu:confirm"));
+
   await page.getByRole("button", { name: /Conversas/ }).first().click();
   await page.getByText("Cliente Exemplo").first().waitFor();
   await page.waitForTimeout(4700);
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({ path: `${OUT}/conversas-1440.png` });
+  await page.locator(".conversas").first().screenshot({ path: "public/inbox-proof.png" });
+  for (const width of widths) {
+    const lp = await browser.newPage({ viewport: { width, height: width < 800 ? 844 : 900 } });
+    await lp.goto(base);
+    await lp.waitForTimeout(900);
+    await lp.screenshot({ path: `${OUT}/landing-${width}.png` });
+    await lp.close();
+  }
 
   await page.getByRole("button", { name: /Pedidos/ }).first().click();
   await page.getByText("Recebido").first().waitFor();

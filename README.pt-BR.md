@@ -1,10 +1,6 @@
 # Bivon
 
-Pedido no Telegram, da vitrine à entrega. O Bivon dá a cada loja o
-seu próprio bot no Telegram para pedidos e suporte: catálogo com foto,
-carrinho, checkout com entrega ou retirada, ficha do pedido com avisos de
-status, respostas de dúvida restritas ao catálogo e ao FAQ da própria loja, e
-caixa de atendimento humano onde a resposta sai pelo painel, pelo bot.
+Comércio conversacional com WhatsApp primeiro e Telegram na mesma loja. O Bivon dá a cada loja um número de WhatsApp na API oficial da Meta como canal principal e um bot de Telegram opcional: um catálogo com foto, carrinho, checkout com entrega ou retirada, ficha do pedido com avisos de status, respostas restritas à base da loja e caixa única com selo de canal, relatório por canal e atendimento humano.
 
 ![Landing](docs/assets/landing-1440.png)
 ![Landing 390](docs/assets/landing-390.png)

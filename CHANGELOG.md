@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.0 — 2026-12-21
+
+- WhatsApp-first multichannel commerce: official Meta Cloud API as the main channel, Telegram kept as optional, one conversational engine, unified inbox with channel badge and filters, per-channel reports, signed and idempotent webhooks, 24 h window with template fallback.
+- Optional ecosystem webhook notifies a sibling system of new orders, HMAC-signed.
+
 ## 1.0.0 — 2026-12-12
 
 - Multi-store Telegram shop bot: catalog with photos, cart, checkout with delivery or

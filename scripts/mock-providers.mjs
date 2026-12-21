@@ -1,4 +1,4 @@
-// Local doubles for Telegram, OpenRouter, Stripe and Mercado Pago.
+// Local doubles for Telegram, WhatsApp (Graph API), OpenRouter, Stripe and Mercado Pago.
 // Used only by tests and screenshots; production talks to the real APIs by env.
 import { createServer } from "node:http";
 
@@ -21,6 +21,12 @@ export function startMockProviders(port) {
       if (url === "/__reset") { captured.length = 0; return send(200, { ok: true }); }
       if (url === "/__mp-payment") { mpPayment = { ...mpPayment, ...body }; return send(200, { ok: true }); }
       captured.push({ method: req.method, url, body });
+      const graph = url.match(/^\/v[\d.]+\/(\d+)(\/messages)?(\?.*)?$/);
+      if (graph) {
+        if (graph[1].endsWith("000")) return send(400, { error: { message: "Invalid phone number id" } });
+        if (graph[2]) return send(200, { messaging_product: "whatsapp", messages: [{ id: `wamid.out.${captured.length}` }] });
+        return send(200, { id: graph[1], display_phone_number: "+55 21 99999-0001", verified_name: "Loja Exemplo" });
+      }
       const telegram = url.match(/^\/bot[^/]+\/(\w+)$/);
       if (telegram) {
         const method = telegram[1];

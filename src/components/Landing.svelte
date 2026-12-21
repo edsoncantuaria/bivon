@@ -11,6 +11,7 @@
   import LanguagePicker from "./LanguagePicker.svelte";
   import LandingBoard from "./LandingBoard.svelte";
   import LandingProof from "./LandingProof.svelte";
+  import ChannelMark from "./ChannelMark.svelte";
 
   let { locale, config, onstart, onlogin, onlocale }: {
     locale: Locale; config: AppConfig | null;
@@ -35,6 +36,7 @@
   <header class="site-bar">
     <a class="brand" href="#topo" aria-label="Bivon"><BrandMark size={30} /> Bivon</a>
     <nav class="site-links" aria-label="Bivon">
+      <a href="#canais">{t(locale, "navChannels")}</a>
       <a href="#prova">{t(locale, "navProof")}</a>
       <a href="#etapas">{t(locale, "navSteps")}</a>
       <a href="#planos">{t(locale, "navPlans")}</a>
@@ -53,6 +55,23 @@
         <button type="button" class="btn primary big" onclick={onstart}>{t(locale, "startStore")}</button>
       </div>
       <div class="hero-board" use:reveal><LandingBoard {locale} /></div>
+    </section>
+
+    <section class="channels-sec" id="canais">
+      <div class="wrap channels-grid">
+        <div class="channels-copy" use:reveal>
+          <h2>{t(locale, "inboxProofTitle")}</h2>
+          <p>{t(locale, "inboxProofLead")}</p>
+          <ul class="channel-facts">
+            <li><ChannelMark channel="whatsapp" /><span>{t(locale, "chFactWa")}</span></li>
+            <li><ChannelMark channel="telegram" /><span>{t(locale, "chFactTg")}</span></li>
+          </ul>
+        </div>
+        <figure class="channels-shot" use:reveal>
+          <img src="/inbox-proof.png" width="1100" height="640" loading="lazy" alt={t(locale, "inboxProofAlt")} />
+          <figcaption class="mono">{t(locale, "inboxProofNote")}</figcaption>
+        </figure>
+      </div>
     </section>
 
     <section class="proof on-dark" id="prova">

@@ -2,22 +2,23 @@ import { Hono, type Context } from "hono";
 import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import {
   all, nowIso, one, run,
-  type ConversationRow, type MessageRow, type OrderItemRow, type OrderRow, type StoreRow, type UserRow,
+  CHANNEL_TYPES, type ChannelType, type ConversationRow, type MessageRow, type OrderItemRow, type OrderRow, type StoreRow, type UserRow,
 } from "./db.js";
 import {
   SESSION_COOKIE, cookieSecure, err, jsonBody, publicUser, rateLimited, requireUser, sha, str,
 } from "./http.js";
 import {
   encryptionConfigured, openRouterConfigured, paymentProviders, sendResetEmail, smtpConfigured,
-  telegramSendMessage,
 } from "./providers.js";
 import { registerStores, ownStore, publicStore } from "./stores.js";
 import { registerBilling } from "./billing.js";
 import { restockOrder } from "./orders.js";
 import { registerReports } from "./reports.js";
-import {
-  handleTelegramUpdate, humanOffMessage, logMessage, notifyCustomer, orderStatusMessage, storeBotToken,
-} from "./bot.js";
+import { registerChannels } from "./channels/routes.js";
+import { deliverText } from "./channels/registry.js";
+import { whatsappEnv } from "./channels/whatsapp.js";
+import { logMessage } from "./engine/state.js";
+import { textsFor } from "./engine/texts.js";
 import { canTransition, csvEscape, ORDER_STATUSES, PLANS } from "../shared/core.js";
 
 export const app = new Hono();
@@ -47,6 +48,7 @@ app.get("/api/config", (c) => c.json({
   openRouterConfigured: openRouterConfigured(),
   encryptionConfigured: encryptionConfigured(),
   appUrlConfigured: Boolean(process.env.APP_URL),
+  whatsapp: whatsappEnv(),
   providers: paymentProviders(),
   plans: PLANS,
 }));
@@ -125,28 +127,9 @@ app.post("/api/auth/reset", async (c) => {
   return c.json({ ok: true });
 });
 
-// --- Telegram webhook (secret_token verified) ---
-app.post("/api/telegram/:storeId", async (c) => {
-  const store = one<StoreRow>("SELECT * FROM stores WHERE id = ?", Number(c.req.param("storeId")));
-  if (!store || !store.webhook_secret) return err(c, "not-found", 404);
-  const secret = c.req.header("x-telegram-bot-api-secret-token") ?? "";
-  const a = Buffer.from(secret);
-  const b = Buffer.from(store.webhook_secret);
-  if (a.length !== b.length || !timingSafeEqual(a, b)) return err(c, "signature-invalid", 401);
-  const token = storeBotToken(store);
-  if (!token) return err(c, "bot-not-configured", 409);
-  const update = await jsonBody(c);
-  try {
-    await handleTelegramUpdate(store, token, update);
-  } catch {
-    return err(c, "telegram-update-failed", 502);
-  }
-  return c.json({ ok: true });
-});
-
 // --- conversations / human handoff ---
 const publicConversation = (conv: ConversationRow) => ({
-  id: conv.id, storeId: conv.store_id, chatId: conv.chat_id,
+  id: conv.id, storeId: conv.store_id, channel: conv.channel, chatId: conv.chat_id,
   customerName: conv.customer_name, username: conv.username, mode: conv.mode,
   unread: conv.unread, lastAt: conv.last_at, createdAt: conv.created_at,
 });
@@ -155,8 +138,12 @@ app.get("/api/stores/:id/conversations", (c) => {
   if (!user) return err(c, "unauthorized", 401);
   const store = ownStore(c, user.id);
   if (!store) return err(c, "not-found", 404);
-  const rows = all<ConversationRow>(
-    "SELECT * FROM conversations WHERE store_id = ? ORDER BY last_at DESC LIMIT 100", store.id);
+  const channel = c.req.query("channel") ?? "";
+  const rows = CHANNEL_TYPES.includes(channel as ChannelType)
+    ? all<ConversationRow>(
+      "SELECT * FROM conversations WHERE store_id = ? AND channel = ? ORDER BY last_at DESC LIMIT 100", store.id, channel)
+    : all<ConversationRow>(
+      "SELECT * FROM conversations WHERE store_id = ? ORDER BY last_at DESC LIMIT 100", store.id);
   return c.json({ conversations: rows.map(publicConversation) });
 });
 function ownConversation(c: Context, userId: number): ConversationRow | undefined {
@@ -192,13 +179,10 @@ app.post("/api/conversations/:id/reply", async (c) => {
   const text = str(body["text"]).slice(0, 4000);
   if (!text) return err(c, "message-required", 400);
   const store = one<StoreRow>("SELECT * FROM stores WHERE id = ?", conv.store_id) as StoreRow;
-  const token = storeBotToken(store);
-  if (!token) return err(c, "bot-not-configured", 409);
-  try {
-    await telegramSendMessage(token, conv.chat_id, text);
-  } catch {
-    return err(c, "telegram-send-failed", 502);
-  }
+  const delivery = await deliverText(store, conv.channel, conv.chat_id, text);
+  if (delivery === "no-bot") return err(c, "bot-not-configured", 409);
+  if (delivery === "window-closed") return err(c, "whatsapp-window-closed", 409);
+  if (delivery === "failed") return err(c, conv.channel === "whatsapp" ? "whatsapp-send-failed" : "telegram-send-failed", 502);
   run("UPDATE conversations SET mode = 'human' WHERE id = ?", conv.id);
   logMessage(conv.id, "out", "owner", text);
   return c.json({ ok: true });
@@ -214,8 +198,9 @@ app.post("/api/conversations/:id/mode", async (c) => {
   let notification = "not-needed";
   if (mode === "bot" && conv.mode === "human") {
     const store = one<StoreRow>("SELECT * FROM stores WHERE id = ?", conv.store_id) as StoreRow;
-    notification = await notifyCustomer(store, conv.chat_id, humanOffMessage(store));
-    if (notification === "sent") logMessage(conv.id, "out", "bot", humanOffMessage(store));
+    const message = textsFor(store).humanOff;
+    notification = await deliverText(store, conv.channel, conv.chat_id, message);
+    if (notification === "sent") logMessage(conv.id, "out", "bot", message);
   }
   return c.json({ ok: true, mode, notification });
 });
@@ -224,7 +209,7 @@ app.post("/api/conversations/:id/mode", async (c) => {
 function publicOrder(o: OrderRow) {
   const items = all<OrderItemRow>("SELECT * FROM order_items WHERE order_id = ? ORDER BY id", o.id);
   return {
-    id: o.id, storeId: o.store_id, conversationId: o.conversation_id, chatId: o.chat_id,
+    id: o.id, storeId: o.store_id, conversationId: o.conversation_id, chatId: o.chat_id, channel: o.channel,
     customerName: o.customer_name, status: o.status, fulfillment: o.fulfillment,
     address: o.address, subtotalCents: o.subtotal_cents, feeCents: o.fee_cents,
     totalCents: o.total_cents, paidCents: o.paid_cents, note: o.note,
@@ -238,9 +223,12 @@ app.get("/api/stores/:id/orders", (c) => {
   const store = ownStore(c, user.id);
   if (!store) return err(c, "not-found", 404);
   const status = c.req.query("status") ?? "";
-  const rows = (ORDER_STATUSES as readonly string[]).includes(status)
-    ? all<OrderRow>("SELECT * FROM orders WHERE store_id = ? AND status = ? ORDER BY id DESC LIMIT 200", store.id, status)
-    : all<OrderRow>("SELECT * FROM orders WHERE store_id = ? ORDER BY id DESC LIMIT 200", store.id);
+  const channel = c.req.query("channel") ?? "";
+  const where: string[] = ["store_id = ?"];
+  const params: (string | number)[] = [store.id];
+  if ((ORDER_STATUSES as readonly string[]).includes(status)) { where.push("status = ?"); params.push(status); }
+  if (CHANNEL_TYPES.includes(channel as ChannelType)) { where.push("channel = ?"); params.push(channel); }
+  const rows = all<OrderRow>(`SELECT * FROM orders WHERE ${where.join(" AND ")} ORDER BY id DESC LIMIT 200`, ...params);
   return c.json({ orders: rows.map(publicOrder) });
 });
 app.get("/api/stores/:id/orders.csv", (c) => {
@@ -249,11 +237,11 @@ app.get("/api/stores/:id/orders.csv", (c) => {
   const store = ownStore(c, user.id);
   if (!store) return err(c, "not-found", 404);
   const rows = all<OrderRow>("SELECT * FROM orders WHERE store_id = ? ORDER BY id DESC", store.id);
-  const header = "pedido;cliente;status;entrega;endereco;subtotal;taxa;total;pago;criado_em";
+  const header = "pedido;cliente;status;entrega;endereco;subtotal;taxa;total;pago;criado_em;canal";
   const lines = rows.map((o) => [
     String(o.id), o.customer_name, o.status, o.fulfillment, o.address,
     (o.subtotal_cents / 100).toFixed(2), (o.fee_cents / 100).toFixed(2),
-    (o.total_cents / 100).toFixed(2), (o.paid_cents / 100).toFixed(2), o.created_at,
+    (o.total_cents / 100).toFixed(2), (o.paid_cents / 100).toFixed(2), o.created_at, o.channel,
   ].map(csvEscape).join(";"));
   return new Response(`\uFEFF${header}\n${lines.join("\n")}\n`, {
     headers: {
@@ -290,8 +278,9 @@ app.patch("/api/orders/:id", async (c) => {
     if (status === "cancelado") restockOrder(order.id);
     const updated = one<OrderRow>("SELECT * FROM orders WHERE id = ?", order.id) as OrderRow;
     const store = one<StoreRow>("SELECT * FROM stores WHERE id = ?", order.store_id) as StoreRow;
-    const message = orderStatusMessage(store, updated);
-    notification = await notifyCustomer(store, order.chat_id, message);
+    const texts = textsFor(store);
+    const message = texts.statusUpdate(updated.id, texts.statusNames[updated.status] ?? updated.status);
+    notification = await deliverText(store, order.channel, order.chat_id, message);
     if (notification === "sent" && order.conversation_id) {
       logMessage(order.conversation_id, "out", "bot", message);
     }
@@ -303,5 +292,6 @@ app.patch("/api/orders/:id", async (c) => {
 });
 
 registerStores(app);
+registerChannels(app);
 registerReports(app);
 registerBilling(app, { requireUser, err, rateLimited, jsonBody, str });

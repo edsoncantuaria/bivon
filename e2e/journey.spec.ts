@@ -44,15 +44,15 @@ test("idiomas: seletor por bandeira troca landing e app, sem nome escrito", asyn
   await page.goto("/");
   await page.getByRole("button", { name: /Idioma/ }).first().click();
   await page.getByRole("option", { name: "English" }).click();
-  await expect(page.getByRole("heading", { name: /Telegram orders/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Orders on WhatsApp and Telegram/ })).toBeVisible();
   await page.getByRole("button", { name: /Language/ }).first().click();
   await page.getByRole("option", { name: "Español" }).click();
-  await expect(page.getByRole("heading", { name: /Pedidos en Telegram/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Pedidos en WhatsApp y Telegram/ })).toBeVisible();
 });
 
 test("jornada: conta nova guiada, pausar, relatório, cancelar com modal, backup e relogar", async ({ page, request }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Abrir loja no Telegram" }).click();
+  await page.getByRole("button", { name: "Abrir loja no WhatsApp" }).click();
   await page.getByLabel("Nome").fill("Dona Jornada");
   await page.getByLabel("E-mail").fill("jornada-e2e@example.com");
   await page.getByLabel("Senha").fill("senha-forte-123");
@@ -65,7 +65,7 @@ test("jornada: conta nova guiada, pausar, relatório, cancelar com modal, backup
   // estado vazio guiado na tela de conversas
   await page.getByRole("button", { name: /Conversas/ }).first().click();
   await expect(page.getByText("Passo a passo da loja")).toBeVisible();
-  await expect(page.getByText("Conectar o bot do BotFather")).toBeVisible();
+  await expect(page.getByText("Conectar o WhatsApp")).toBeVisible();
 
   await page.getByRole("button", { name: /Catálogo/ }).first().click();
   await page.getByRole("button", { name: "Novo item" }).click();
@@ -74,7 +74,7 @@ test("jornada: conta nova guiada, pausar, relatório, cancelar com modal, backup
   await page.getByRole("button", { name: "Salvar", exact: true }).click();
   await expect(page.getByText("Item salvo no catálogo.")).toBeVisible();
 
-  await page.getByRole("button", { name: /Loja/ }).last().click();
+  await page.getByRole("button", { name: "Loja", exact: true }).click();
   await page.getByLabel("Token do BotFather").fill(TOKEN);
   await page.getByRole("button", { name: "Conectar bot" }).click();
   await expect(page.getByText("Webhook ativo")).toBeVisible();
@@ -98,13 +98,13 @@ test("jornada: conta nova guiada, pausar, relatório, cancelar com modal, backup
 
   // pausar: o pedido do bot não entra
   await page.getByRole("switch", { name: "Pausar pedidos" }).click();
-  await expect(page.getByText("Pedidos pausados: o bot mostra")).toBeVisible();
+  await expect(page.getByText("Pedidos pausados: o catálogo segue aberto")).toBeVisible();
   await buy();
   await page.getByRole("button", { name: /Pedidos/ }).first().click();
   await expect(page.getByText("Nenhum pedido ainda.")).toBeVisible();
 
   // retomar: o pedido aparece na tabela, o ponto de atenção acende na aba e a ficha abre
-  await page.getByRole("button", { name: /Loja/ }).last().click();
+  await page.getByRole("button", { name: "Loja", exact: true }).click();
   await page.getByRole("switch", { name: "Retomar pedidos" }).click();
   await expect(page.getByText("Pedidos retomados.")).toBeVisible();
   await buy();

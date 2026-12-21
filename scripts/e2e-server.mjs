@@ -1,4 +1,4 @@
-// Boots the provider doubles plus the app for Playwright/screenshots.
+// Boots the provider doubles (Telegram, WhatsApp Graph, payments) plus the app for Playwright/screenshots.
 import { spawn } from "node:child_process";
 import { startMockProviders } from "./mock-providers.mjs";
 
@@ -14,6 +14,10 @@ const app = spawn("node", ["--import", "tsx", "server/index.ts"], {
     APP_URL: `http://127.0.0.1:${port}`,
     APP_ENCRYPTION_KEY: "e2e-encryption-key-with-at-least-32-chars",
     TELEGRAM_API_BASE: `http://127.0.0.1:${mockPort}`,
+    WHATSAPP_TOKEN: "e2e-whatsapp-token",
+    WHATSAPP_APP_SECRET: "e2e-whatsapp-app-secret",
+    WHATSAPP_VERIFY_TOKEN: "e2e-whatsapp-verify",
+    WHATSAPP_API_BASE: `http://127.0.0.1:${mockPort}`,
     OPENROUTER_API_KEY: "e2e-openrouter-key",
     OPENROUTER_BASE_URL: `http://127.0.0.1:${mockPort}/openrouter`,
     OPENROUTER_MODEL: "test/model",

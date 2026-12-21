@@ -1,11 +1,12 @@
 import type { Hono } from "hono";
 import {
   all, one,
-  type ConversationRow, type FaqRow, type ItemRow, type OrderItemRow, type OrderRow, type StoreRow,
+  type ChannelRow, type ConversationRow, type FaqRow, type ItemRow, type OrderItemRow, type OrderRow, type StoreRow,
 } from "./db.js";
 import { err, requireUser } from "./http.js";
 import { ownStore } from "./stores.js";
 import { ORDER_STATUSES } from "../shared/core.js";
+import { channelStats } from "./channels/reports.js";
 
 /** Contadores da barra superior e do passo a passo de uma loja nova. */
 export function storeCounters(store: StoreRow) {
@@ -43,6 +44,7 @@ export function storeReport(store: StoreRow) {
     paidCents: sums?.paid ?? 0,
     openCents: sums?.open ?? 0,
     topItems,
+    byChannel: channelStats(store.id),
   };
 }
 
@@ -58,7 +60,9 @@ export function storeBackup(store: StoreRow) {
     store: {
       name: store.name, description: store.description, hours: store.hours, locale: store.locale,
       deliveryFeeCents: store.delivery_fee_cents, minOrderCents: store.min_order_cents,
-      paused: store.paused === 1, botUsername: store.bot_username, logo: b64(store.logo, store.logo_mime),
+      paused: store.paused === 1, botUsername: store.bot_username,
+      channels: all<ChannelRow>("SELECT * FROM channels WHERE store_id = ? ORDER BY id", store.id)
+        .map((ch) => ({ type: ch.type, status: ch.status, publicId: ch.public_id })), logo: b64(store.logo, store.logo_mime),
     },
     categories: all<{ id: number; name: string; sort: number }>(
       "SELECT id, name, sort FROM categories WHERE store_id = ? ORDER BY sort, id", store.id),
@@ -70,14 +74,14 @@ export function storeBackup(store: StoreRow) {
     faqs: all<FaqRow>("SELECT * FROM faqs WHERE store_id = ? ORDER BY id", store.id)
       .map((f) => ({ question: f.question, answer: f.answer })),
     orders: all<OrderRow>("SELECT * FROM orders WHERE store_id = ? ORDER BY id", store.id).map((o) => ({
-      id: o.id, customerName: o.customer_name, status: o.status, fulfillment: o.fulfillment,
+      id: o.id, channel: o.channel, customerName: o.customer_name, status: o.status, fulfillment: o.fulfillment,
       address: o.address, subtotalCents: o.subtotal_cents, feeCents: o.fee_cents,
       totalCents: o.total_cents, paidCents: o.paid_cents, note: o.note, createdAt: o.created_at,
       items: all<OrderItemRow>("SELECT * FROM order_items WHERE order_id = ?", o.id)
         .map((l) => ({ name: l.name, priceCents: l.price_cents, qty: l.qty })),
     })),
     conversations: conversations.map((c) => ({
-      id: c.id, customerName: c.customer_name, username: c.username, mode: c.mode, createdAt: c.created_at,
+      id: c.id, channel: c.channel, externalId: c.chat_id, customerName: c.customer_name, username: c.username, mode: c.mode, createdAt: c.created_at,
       messages: all<{ direction: string; sender: string; text: string; created_at: string }>(
         "SELECT direction, sender, text, created_at FROM messages WHERE conversation_id = ? ORDER BY id", c.id)
         .map((m) => ({ direction: m.direction, sender: m.sender, text: m.text, createdAt: m.created_at })),

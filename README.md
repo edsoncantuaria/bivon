@@ -1,10 +1,6 @@
 # Bivon
 
-Telegram orders, from catalog to doorstep. Bivon gives each store its own
-Telegram bot for orders and support: catalog with photos, cart, checkout with
-delivery or pickup, an order ticket with status notices, FAQ answers restricted
-to the store's own catalog and FAQ base, and a human handoff inbox where the
-owner replies from the panel through the bot.
+WhatsApp-first conversational commerce, with Telegram on the same store. Bivon gives each store a WhatsApp number on the official Meta Cloud API as the main channel and an optional Telegram bot: one catalog with photos, cart, checkout with delivery or pickup, order ticket with status notices, FAQ answers restricted to the store base, and a unified inbox with channel badge, per-channel reports and human handoff.
 
 ![Landing](docs/assets/landing-1440.png)
 ![Landing 390](docs/assets/landing-390.png)
@@ -34,7 +30,10 @@ Development: `npm run dev` (Vite) plus `npm start` for the API.
 
 | Variable | Purpose |
 |---|---|
-| `APP_URL` | Public URL of this installation. Required for the Telegram webhook to be activated. |
+| `APP_URL` | Public URL of this installation. Required for channel webhooks. |
+| `WHATSAPP_TOKEN`, `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN` | Meta Cloud API credentials. Without all three the WhatsApp channel stays off, visibly. |
+| `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_STATUS_TEMPLATE` | Optional default number id and approved template for notices outside the 24 h window. |
+| `ECOSYSTEM_WEBHOOK_URL`, `ECOSYSTEM_WEBHOOK_SECRET` | Optional sibling system (e.g. CRM) notified of new orders, HMAC-signed. |
 | `APP_ENCRYPTION_KEY` | 32+ characters. Encrypts BotFather tokens at rest. Without it, saving a token fails clearly. |
 | `OPENROUTER_API_KEY` / `OPENROUTER_MODEL` | FAQ assistant. Without a key the bot says automatic answers are unavailable and offers a person. |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | Password recovery email. Without SMTP, recovery fails visibly. |
@@ -47,10 +46,10 @@ Payments cover the platform subscription and order payment, with 1–12 card
 installments and partial amounts. Without a provider configured, checkout
 returns a clear error — there is no demo payment mode.
 
-## Connect a store bot
+## Connect the channels
 
-1. Create the bot with [@BotFather](https://t.me/BotFather) and copy the token.
-2. In Bivon, create the store, then paste the token under **Store**.
+1. WhatsApp first: create the Meta app, set the `WHATSAPP_*` variables, then under **Store → Sales channels** enter the phone number ID and register the shown webhook URL in Meta with the verify token. Inbound messages are signature-checked and deduplicated.
+2. Telegram (optional): create the bot with [@BotFather](https://t.me/BotFather), copy the token and paste it under **Store**.
    The token is validated with `getMe`, stored encrypted, and `setWebhook` is
    called with a per-store secret when `APP_URL` is set.
 3. Build the catalog (categories, items with photo, price, stock) and the FAQ

@@ -2,6 +2,8 @@
   import { api, ApiError, json, type Conversation, type Counters, type Message, type Order, type Store } from "../lib/api";
   import { errorText, t, type Locale } from "../lib/i18n";
   import OrderTicket from "./OrderTicket.svelte";
+  import ChannelMark from "./ChannelMark.svelte";
+  import Picker from "./Picker.svelte";
   import Onboarding from "./Onboarding.svelte";
 
   let { locale, store, counters, providers, toast, onview }: {
@@ -21,6 +23,8 @@
   let loading = $state(true);
   let orderOpen = $state(false);
   let showAllMessages = $state(false);
+  let channelFilter = $state("");
+  const who = (c: Conversation) => c.customerName || (c.channel === "whatsapp" ? `+${c.chatId}` : c.chatId);
 
   const selected = $derived(conversations.find((c) => c.id === selectedId) ?? null);
   const visibleMessages = $derived(showAllMessages ? messages : messages.slice(-6));
@@ -46,7 +50,8 @@
 
   async function loadList(selectFirst = false) {
     try {
-      const data = await api<{ conversations: Conversation[] }>(`/api/stores/${store.id}/conversations`);
+      const query = channelFilter ? `?channel=${channelFilter}` : "";
+      const data = await api<{ conversations: Conversation[] }>(`/api/stores/${store.id}/conversations${query}`);
       conversations = data.conversations;
       if (selectFirst && conversations.length > 0 && selectedId === null) {
         await select((conversations[0] as Conversation).id);
@@ -103,7 +108,7 @@
     orders = orders.map((o) => (o.id === order.id ? order : o));
   }
   $effect(() => {
-    void store.id;
+    void store.id; void channelFilter;
     selectedId = null;
     void loadList(true);
   });
@@ -112,6 +117,11 @@
 <section class="conversas">
   <aside class="conv-rail" aria-label={t(locale, "conversations")}>
     <h2>{t(locale, "welcomeBack")}</h2>
+    <Picker label={t(locale, "channelFilter")} bind:value={channelFilter} options={[
+      { value: "", label: t(locale, "allChannels") },
+      { value: "whatsapp", label: "WhatsApp" },
+      { value: "telegram", label: "Telegram" },
+    ]} />
     {#if loading}<p class="muted">{t(locale, "loading")}</p>
     {:else if conversations.length === 0}
       <Onboarding {locale} {store} {counters} {onview} />
@@ -121,8 +131,8 @@
         <button type="button" class="conv-item" class:active={conv.id === selectedId}
           onclick={() => select(conv.id)}>
           <span class="conv-meta">
-            <strong>{conv.customerName || conv.chatId}</strong>
-            <small>{conv.mode === "human" ? t(locale, "modeHuman") : t(locale, "modeBot")}
+            <strong>{who(conv)}</strong>
+            <small><ChannelMark channel={conv.channel} /> {conv.mode === "human" ? t(locale, "modeHuman") : t(locale, "modeBot")}
               {#if conv.username} · @{conv.username}{/if}</small>
           </span>
           {#if conv.unread > 0}<span class="unread-badge">{conv.unread}</span>{/if}
@@ -138,7 +148,8 @@
     {:else}
       <header class="thread-head">
         <div class="thread-title">
-          <h3>{selected.customerName || selected.chatId}</h3>
+          <h3>{who(selected)}</h3>
+          <ChannelMark channel={selected.channel} />
           {#if orders.length > 0}
             <button type="button" class="order-badge" aria-expanded={orderOpen}
               onclick={() => (orderOpen = true)}>{t(locale, "viewOrder")} ({orders.length})</button>

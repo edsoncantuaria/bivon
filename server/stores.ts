@@ -8,7 +8,8 @@ import { err, jsonBody, rateLimited, readImageField, requireUser, str } from "./
 import {
   encryptSecret, encryptionConfigured, telegramDeleteWebhook, telegramGetMe, telegramSetWebhook,
 } from "./providers.js";
-import { storeBotToken } from "./bot.js";
+import { channelOf, channelSummary, saveChannel } from "./channels/registry.js";
+import { storeBotToken } from "./channels/telegram.js";
 import { isBotTokenShape, normalizeLocale, planById } from "../shared/core.js";
 
 export function publicStore(s: StoreRow) {
@@ -17,7 +18,7 @@ export function publicStore(s: StoreRow) {
     deliveryFeeCents: s.delivery_fee_cents, minOrderCents: s.min_order_cents,
     hasLogo: Boolean(s.logo), botConfigured: Boolean(s.bot_token_enc),
     botUsername: s.bot_username, webhookStatus: s.webhook_status, paused: s.paused === 1,
-    createdAt: s.created_at,
+    channels: channelSummary(s.id), createdAt: s.created_at,
   };
 }
 export function ownStore(c: Context, userId: number, param = "id"): StoreRow | undefined {
@@ -117,6 +118,8 @@ export function registerStores(app: Hono): void {
     if (!store) return err(c, "not-found", 404);
     const orders = one<{ n: number }>("SELECT COUNT(*) AS n FROM orders WHERE store_id = ?", store.id)?.n ?? 0;
     if (orders > 0) return err(c, "store-has-orders", 409);
+    run("DELETE FROM channels WHERE store_id = ?", store.id);
+    run("DELETE FROM webhook_events WHERE store_id = ?", store.id);
     run("DELETE FROM messages WHERE conversation_id IN (SELECT id FROM conversations WHERE store_id = ?)", store.id);
     run("DELETE FROM conversations WHERE store_id = ?", store.id);
     run("DELETE FROM faqs WHERE store_id = ?", store.id);
@@ -165,6 +168,10 @@ export function registerStores(app: Hono): void {
       status = "webhook-failed";
     }
     run("UPDATE stores SET webhook_status = ? WHERE id = ?", status, store.id);
+    const prior = channelOf(store.id, "telegram");
+    saveChannel(store.id, "telegram", {
+      status: prior?.status === "paused" ? "paused" : "connected", publicId: username,
+    });
     const updated = one<StoreRow>("SELECT * FROM stores WHERE id = ?", store.id) as StoreRow;
     return c.json({ store: publicStore(updated), webhookStatus: status });
   });
@@ -195,6 +202,7 @@ export function registerStores(app: Hono): void {
     if (token) await telegramDeleteWebhook(token).catch(() => undefined);
     run(`UPDATE stores SET bot_token_enc = NULL, bot_username = '', webhook_secret = '',
          webhook_status = 'not-configured' WHERE id = ?`, store.id);
+    saveChannel(store.id, "telegram", { status: "disconnected", publicId: "" });
     return c.json({ ok: true });
   });
 

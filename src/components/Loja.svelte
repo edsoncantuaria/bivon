@@ -5,6 +5,7 @@
   import LanguagePicker from "./LanguagePicker.svelte";
   import PhotoField from "./PhotoField.svelte";
   import Modal from "./Modal.svelte";
+  import Canais from "./Canais.svelte";
   import Info from "./Info.svelte";
   import Switch from "./Switch.svelte";
   import Download from "@lucide/svelte/icons/download";
@@ -24,14 +25,12 @@
   let minOrder = $state("0,00");
   let logo = $state<File | null>(null);
   let logoRemoved = $state(false);
-  let token = $state("");
   let faqs = $state<Faq[]>([]);
   let faqQuestion = $state("");
   let faqAnswer = $state("");
   let editingFaq = $state<Faq | null>(null);
   let error = $state("");
   let confirmDeleteStore = $state(false);
-  let confirmDisconnect = $state(false);
   let confirmFaq = $state<Faq | null>(null);
   let paused = $state(false);
 
@@ -42,7 +41,7 @@
     botLocale = store?.locale ?? locale;
     fee = ((store?.deliveryFeeCents ?? 0) / 100).toFixed(2).replace(".", ",");
     minOrder = ((store?.minOrderCents ?? 0) / 100).toFixed(2).replace(".", ",");
-    logo = null; logoRemoved = false; token = "";
+    logo = null; logoRemoved = false;
     paused = store?.paused ?? false;
     if (store) void loadFaqs(store.id);
     else faqs = [];
@@ -76,46 +75,6 @@
         : await api<{ store: Store }>("/api/stores", { method: "POST", body: form });
       toast(t(locale, "toastStoreSaved"));
       onSaved(data.store);
-    } catch (e) {
-      error = errorText(locale, e instanceof ApiError ? e.code : "generic");
-    }
-  }
-  async function connectBot(event: Event) {
-    event.preventDefault();
-    if (!store) return;
-    error = "";
-    try {
-      const data = await api<{ store: Store }>(`/api/stores/${store.id}/bot`, json({ token }));
-      token = "";
-      toast(t(locale, "toastBotConnected"));
-      onSaved(data.store);
-    } catch (e) {
-      error = errorText(locale, e instanceof ApiError ? e.code : "generic");
-    }
-  }
-  async function refreshWebhook() {
-    if (!store) return;
-    error = "";
-    try {
-      await api(`/api/stores/${store.id}/bot/webhook`, json({}));
-      const me = await api<{ stores: Store[] }>("/api/auth/me");
-      const fresh = me.stores.find((s) => s.id === store.id);
-      if (fresh) onSaved(fresh);
-      toast(t(locale, "webhookActive"));
-    } catch (e) {
-      error = errorText(locale, e instanceof ApiError ? e.code : "generic");
-    }
-  }
-  async function disconnectBot() {
-    if (!store) return;
-    error = "";
-    try {
-      await api(`/api/stores/${store.id}/bot`, { method: "DELETE" });
-      confirmDisconnect = false;
-      const me = await api<{ stores: Store[] }>("/api/auth/me");
-      const fresh = me.stores.find((s) => s.id === store.id);
-      if (fresh) onSaved(fresh);
-      toast(t(locale, "toastDeleted"));
     } catch (e) {
       error = errorText(locale, e instanceof ApiError ? e.code : "generic");
     }
@@ -174,10 +133,6 @@
       confirmDeleteStore = false;
     }
   }
-  const webhookLabel = $derived(
-    store?.webhookStatus === "active" ? t(locale, "webhookActive")
-    : store?.webhookStatus === "webhook-failed" ? t(locale, "webhookFailed")
-    : t(locale, "webhookPending"));
 </script>
 
 <section class="panel-section">
@@ -224,30 +179,8 @@
 
     <div class="stack-col">
       {#if store}
-        <div class="card stack-form">
-          <h3>{t(locale, "botTitle")}
-            <Info text={t(locale, "botHint")} label={t(locale, "botTitle")} /></h3>
-          {#if config && !config.encryptionConfigured}
-            <p class="form-error" role="alert">{t(locale, "encryptionMissing")}</p>
-          {/if}
-          {#if store.botConfigured}
-            <p><span class="status-badge st-entregue">✓ {t(locale, "botConnected")}</span>
-              {#if store.botUsername}<strong> @{store.botUsername}</strong>{/if}</p>
-            <p class="muted">{webhookLabel}</p>
-            <div class="row-actions">
-              <button type="button" class="btn ghost" onclick={refreshWebhook}>{t(locale, "refreshWebhook")}</button>
-              <button type="button" class="btn ghost danger-text" onclick={() => (confirmDisconnect = true)}>
-                {t(locale, "disconnectBot")}</button>
-            </div>
-          {:else}
-            <p class="muted">{t(locale, "botNotConnected")}. {t(locale, "botHint")}</p>
-          {/if}
-          <form class="stack-form" onsubmit={connectBot}>
-            <label class="field"><span>{t(locale, "botToken")}</span>
-              <input bind:value={token} autocomplete="off" placeholder="123456789:AA…" /></label>
-            <button type="submit" class="btn primary" disabled={!token.trim()}>{t(locale, "connectBot")}</button>
-          </form>
-        </div>
+        <Canais {locale} {store} encryptionConfigured={config?.encryptionConfigured ?? false} {toast}
+          {onSaved} {onchanged} />
 
         <div class="card stack-form">
           <h3>{t(locale, "backupTitle")}</h3>
@@ -294,15 +227,6 @@
     <div class="modal-actions">
       <button type="button" class="btn ghost" onclick={() => (confirmDeleteStore = false)}>{t(locale, "cancel")}</button>
       <button type="button" class="btn danger" onclick={deleteStore}>{t(locale, "deleteStore")}</button>
-    </div>
-  </Modal>
-{/if}
-{#if confirmDisconnect}
-  <Modal danger title={t(locale, "disconnectBot")} onclose={() => (confirmDisconnect = false)}>
-    <p>{t(locale, "disconnectText")}</p>
-    <div class="modal-actions">
-      <button type="button" class="btn ghost" onclick={() => (confirmDisconnect = false)}>{t(locale, "cancel")}</button>
-      <button type="button" class="btn danger" onclick={disconnectBot}>{t(locale, "disconnectBot")}</button>
     </div>
   </Modal>
 {/if}

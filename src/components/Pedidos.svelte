@@ -5,6 +5,7 @@
   import Picker from "./Picker.svelte";
   import OrderTicket from "./OrderTicket.svelte";
   import StatusBadge from "./StatusBadge.svelte";
+  import ChannelMark from "./ChannelMark.svelte";
   import Modal from "./Modal.svelte";
   import Download from "@lucide/svelte/icons/download";
   import ChartColumn from "@lucide/svelte/icons/chart-column";
@@ -17,6 +18,7 @@
 
   let orders = $state<Order[]>([]);
   let filter = $state("");
+  let channelFilter = $state("");
   let selectedId = $state<number | null>(null);
   let error = $state("");
   let loading = $state(true);
@@ -33,7 +35,8 @@
   async function load() {
     loading = true;
     try {
-      const query = filter ? `?status=${filter}` : "";
+      const parts = [filter && `status=${filter}`, channelFilter && `channel=${channelFilter}`].filter(Boolean);
+      const query = parts.length > 0 ? `?${parts.join("&")}` : "";
       const data = await api<{ orders: Order[] }>(`/api/stores/${store.id}/orders${query}`);
       orders = data.orders;
       if (selectedId === null && orders.length > 0) selectedId = (orders[0] as Order).id;
@@ -43,7 +46,7 @@
       loading = false;
     }
   }
-  $effect(() => { void store.id; void filter; void load(); });
+  $effect(() => { void store.id; void filter; void channelFilter; void load(); });
   function onChanged(order: Order) {
     orders = orders.map((o) => (o.id === order.id ? order : o));
   }
@@ -57,6 +60,11 @@
         { value: "", label: t(locale, "allStatuses") },
         ...ORDER_STATUSES.map((s) => ({ value: s, label: t(locale, `status_${s}` as Key) })),
       ]} />
+      <Picker label={t(locale, "channelFilter")} bind:value={channelFilter} options={[
+        { value: "", label: t(locale, "allChannels") },
+        { value: "whatsapp", label: "WhatsApp" },
+        { value: "telegram", label: "Telegram" },
+      ]} />
       <button type="button" class="btn ghost" onclick={openReport}><ChartColumn size={16} aria-hidden="true" />{t(locale, "reportOpen")}</button>
       <a class="btn ghost" href={`/api/stores/${store.id}/orders.csv`}><Download size={16} aria-hidden="true" />{t(locale, "exportCsv")}</a>
     </div>
@@ -69,7 +77,7 @@
     <div class="card table-card">
       <table class="dense-table">
         <thead><tr>
-          <th>{t(locale, "order")}</th><th>{t(locale, "customer")}</th><th>{t(locale, "status")}</th>
+          <th>{t(locale, "order")}</th><th>{t(locale, "channelFilter")}</th><th>{t(locale, "customer")}</th><th>{t(locale, "status")}</th>
           <th>{t(locale, "fulfillment")}</th><th class="num">{t(locale, "total")}</th>
           <th class="num">{t(locale, "paid")}</th><th>{t(locale, "created")}</th>
         </tr></thead>
@@ -77,6 +85,7 @@
           {#each orders as order (order.id)}
             <tr class:selected={order.id === selectedId} onclick={() => (selectedId = order.id)}>
               <td><strong>#{order.id}</strong></td>
+              <td><ChannelMark channel={order.channel} /></td>
               <td>{order.customerName || "—"}</td>
               <td><StatusBadge {locale} status={order.status} /></td>
               <td>{order.fulfillment === "delivery" ? t(locale, "delivery") : t(locale, "pickup")}</td>
@@ -112,6 +121,24 @@
         <div class="report-cell"><span>{t(locale, "reportInProgress")}</span><strong>{formatMoney(report.openCents, locale)}</strong></div>
         <div class="report-cell"><span>{t(locale, "reportPaid")}</span><strong>{formatMoney(report.paidCents, locale)}</strong></div>
       </div>
+      <h3>{t(locale, "reportChannels")}</h3>
+      <table class="dense-table channel-report">
+        <thead><tr>
+          <th>{t(locale, "channelFilter")}</th><th class="num">{t(locale, "reportConversations")}</th>
+          <th class="num">{t(locale, "reportOrders")}</th><th class="num">{t(locale, "reportRevenue")}</th>
+          <th class="num">{t(locale, "reportConversion")}</th>
+        </tr></thead>
+        <tbody>
+          {#each report.byChannel as row (row.channel)}
+            <tr>
+              <td><ChannelMark channel={row.channel} /></td>
+              <td class="num mono">{row.conversations}</td><td class="num mono">{row.orders}</td>
+              <td class="num money">{formatMoney(row.deliveredCents, locale)}</td>
+              <td class="num mono">{row.conversionPct}%</td>
+            </tr>
+          {/each}
+        </tbody>
+      </table>
       {#if report.topItems.length > 0}
         <h3>{t(locale, "reportTop")}</h3>
         <ul class="report-top">

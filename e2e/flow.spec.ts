@@ -39,8 +39,8 @@ async function telegram(request: APIRequestContext, storeId: number, secret: str
 
 test("complete flow: account, store, catalog, bot order, handoff, status, billing", async ({ page, request }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: /Pedido no Telegram/ })).toBeVisible();
-  await page.getByRole("button", { name: "Abrir loja no Telegram" }).click();
+  await expect(page.getByRole("heading", { name: /Pedido no WhatsApp e no Telegram/ })).toBeVisible();
+  await page.getByRole("button", { name: "Abrir loja no WhatsApp" }).click();
   await page.getByLabel("Nome").fill("Dona Exemplo");
   await page.getByLabel("E-mail").fill("e2e@example.com");
   await page.getByLabel("Senha").fill("senha-forte-123");
@@ -112,13 +112,13 @@ test("complete flow: account, store, catalog, bot order, handoff, status, billin
   await page.getByRole("button", { name: "Fechar" }).click();
   await expect(page.getByText("Atendimento humano").first()).toBeVisible();
   await page.getByPlaceholder(/Responder aqui/).fill("Oi! Eu já estou cuidando do seu pedido.");
-  await page.getByRole("button", { name: "Enviar pelo bot" }).click();
-  await expect(page.getByText("Resposta enviada pelo bot.")).toBeVisible();
+  await page.getByRole("button", { name: "Enviar resposta" }).click();
+  await expect(page.getByText("Resposta enviada.")).toBeVisible();
 
   await page.getByRole("button", { name: /Pedidos/ }).first().click();
   await expect(page.getByText("Recebido").first()).toBeVisible();
   await page.getByRole("button", { name: "Começar a preparar" }).click();
-  await expect(page.getByText("Cliente avisado no Telegram.")).toBeVisible();
+  await expect(page.getByText("Cliente avisado pelo canal da conversa.")).toBeVisible();
   await expect(page.getByText("Preparando").first()).toBeVisible();
 
   await page.getByRole("button", { name: /Cobrança/ }).first().click();
