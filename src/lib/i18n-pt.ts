@@ -202,8 +202,6 @@ export const pt = {
  "navPlans": "Planos",
  "boardTitle": "Painel de remessas",
  "boardNote": "Exemplo: nomes e números ilustrativos.",
- "boardCol1": "Pedido",
- "boardCol2": "Status",
  "proofTitle": "Monte um pedido e veja a regra funcionar",
  "proofLead": "Mínimo, taxa de entrega e total seguem o mesmo cálculo do bot. Itens e valores abaixo são exemplo.",
  "proofItem1": "Café coado",

@@ -3,7 +3,7 @@
   import { errorText, t, type Locale } from "../lib/i18n";
   import ArrowLeft from "@lucide/svelte/icons/arrow-left";
   import BrandMark from "./BrandMark.svelte";
-  import Flap from "./Flap.svelte";
+  import StageFocus from "./StageFocus.svelte";
   import LanguagePicker from "./LanguagePicker.svelte";
   let { locale, initialMode, resetToken, onauth, onback, onlocale }: {
     locale: Locale; initialMode: string; resetToken: string;
@@ -55,8 +55,8 @@
     <span class="brand"><BrandMark size={30} bare /> Bivon</span>
     <div class="auth-board" aria-hidden="true">
       <strong>{t(locale, "authSide")}</strong>
-      <div><span class="mono">#0412</span><Flap text={t(locale, "flap_saiu")} width={10} tone="t-saiu xl" /></div>
-      <div><span class="mono">#0413</span><Flap text={t(locale, "flap_preparando")} width={10} tone="t-preparando xl" /></div>
+      <div><span class="mono">#0412</span><StageFocus {locale} status="saiu" size="sm" /></div>
+      <div><span class="mono">#0413</span><StageFocus {locale} status="preparando" size="sm" /></div>
       <small class="mono">{t(locale, "authSideNote")}</small>
     </div>
   </aside>

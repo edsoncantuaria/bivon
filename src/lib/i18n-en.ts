@@ -202,8 +202,6 @@ export const en = {
  "navPlans": "Plans",
  "boardTitle": "Shipment board",
  "boardNote": "Example: illustrative names and numbers.",
- "boardCol1": "Order",
- "boardCol2": "Status",
  "proofTitle": "Build an order and watch the rule work",
  "proofLead": "Minimum, delivery fee and total follow the same calculation as the bot. Items and prices below are examples.",
  "proofItem1": "Filter coffee",

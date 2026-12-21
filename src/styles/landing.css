@@ -20,13 +20,12 @@
 .board-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-bottom:10px;border-bottom:1px solid var(--ink-line);flex-wrap:wrap}
 .board-head strong{font-size:15px;letter-spacing:-.01em}
 .board-head .mono{font-size:11px;color:var(--on-ink-dim);white-space:normal}
-.board-cols{display:grid;grid-template-columns:64px 1fr auto;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--on-ink-dim);padding:10px 0 6px}
-.board-cols span:last-child{grid-column:3}
+
 .board-rows{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
-.board-rows li{display:grid;grid-template-columns:64px 1fr auto;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--ink-line)}
+.board-rows li{display:grid;grid-template-columns:64px 1fr;align-items:center;gap:4px 10px;padding:10px 0;border-top:1px solid var(--ink-line)}
+.board-rows li .stage{grid-column:1 / -1}
 .board-id{color:var(--lime);font-weight:700;font-size:14px}
 .board-item{color:var(--on-ink);font-size:14px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.board .flap.xl{--fl-fs:clamp(14px,1.55vw,22px)}
 .proof{background:var(--ink);color:var(--on-ink);padding:84px 0}
 .proof-copy{max-width:640px;margin-bottom:34px}
 .proof-copy h2{font-size:clamp(28px,3.6vw,46px);letter-spacing:-.035em}
@@ -49,7 +48,6 @@
 .proof-rule{color:var(--on-ink-dim);font-size:13px;padding-top:14px}
 .plate{background:var(--surface);color:var(--text);border-radius:var(--notch);padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:8px 8px 0 var(--lime)}
 .plate-head{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:30px}
-.plate-head .flap{--fl-fs:13px}
 .plate-empty{color:var(--muted);padding:12px 0}
 .plate-lines{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .plate-lines li{display:flex;justify-content:space-between;gap:10px}
@@ -98,6 +96,7 @@
   .site-bar{padding:0 12px;gap:8px}
   .site-bar .brand{font-size:18px}
   .site-end .btn{padding:6px 10px;font-size:13px}
-  .board-rows li,.board-cols{grid-template-columns:52px 1fr auto}
+  .board-rows li{grid-template-columns:52px 1fr}
+  .stage-row{min-width:0}
   .wrap{padding:0 16px}
 }

@@ -202,8 +202,6 @@ export const es = {
  "navPlans": "Planes",
  "boardTitle": "Panel de envíos",
  "boardNote": "Ejemplo: nombres y números ilustrativos.",
- "boardCol1": "Pedido",
- "boardCol2": "Estado",
  "proofTitle": "Arma un pedido y mira la regla funcionando",
  "proofLead": "Mínimo, costo de envío y total siguen el mismo cálculo del bot. Los productos y valores de abajo son ejemplo.",
  "proofItem1": "Café filtrado",

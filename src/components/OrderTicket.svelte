@@ -4,7 +4,7 @@
   import { formatMoney, parseMoneyToCents } from "../../shared/core";
   import Picker from "./Picker.svelte";
   import Modal from "./Modal.svelte";
-  import StatusFlap from "./StatusFlap.svelte";
+  import StageFocus from "./StageFocus.svelte";
   import Printer from "@lucide/svelte/icons/printer";
   import CreditCard from "@lucide/svelte/icons/credit-card";
 
@@ -66,7 +66,7 @@
       <strong>{t(locale, "order")} #{order.id}</strong>
       <span class="muted"> · {order.customerName || "—"}</span>
     </div>
-    <StatusFlap {locale} status={order.status} size="lg" />
+    <StageFocus {locale} status={order.status} size="sm" plain />
   </header>
   <ul class="ticket-items">
     {#each order.items as line (line.id)}

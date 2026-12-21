@@ -1,5 +1,5 @@
 import "./styles/base.css";
-import "./styles/flap.css";
+import "./styles/stage.css";
 import "./styles/app.css";
 import "./styles/landing.css";
 import "./styles/auth.css";

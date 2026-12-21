@@ -3,7 +3,7 @@
   import Minus from "@lucide/svelte/icons/minus";
   import { t, type Locale } from "../lib/i18n";
   import { canTransition, cartSubtotal, formatMoney, orderTotal, type CartLine } from "../../shared/core";
-  import StatusFlap from "./StatusFlap.svelte";
+  import StageFocus from "./StageFocus.svelte";
 
   let { locale }: { locale: Locale } = $props();
   const FEE = 500;
@@ -64,8 +64,9 @@
   <article class="plate" aria-live="polite">
     <header class="plate-head">
       <strong>{t(locale, "ticket")}{placed ? ` #${String(placed.id).padStart(4, "0")}` : ""}</strong>
-      {#if placed}<StatusFlap {locale} status={placed.status} />{/if}
+      
     </header>
+    {#if placed}<StageFocus {locale} status={placed.status} plain />{/if}
     {#if lines.length === 0}
       <p class="plate-empty">{t(locale, "proofEmpty")}</p>
     {:else}
