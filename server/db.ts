@@ -24,6 +24,7 @@ CREATE TABLE IF NOT EXISTS stores (
   logo_mime TEXT, logo BLOB,
   bot_token_enc TEXT, bot_username TEXT NOT NULL DEFAULT '', webhook_secret TEXT NOT NULL DEFAULT '',
   webhook_status TEXT NOT NULL DEFAULT 'not-configured',
+  paused INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS categories (
   id INTEGER PRIMARY KEY, store_id INTEGER NOT NULL REFERENCES stores(id),
@@ -73,12 +74,18 @@ CREATE INDEX IF NOT EXISTS idx_orders_store ON orders(store_id, id);
 CREATE INDEX IF NOT EXISTS idx_messages_conv ON messages(conversation_id, id);
 `);
 
+// Bancos criados antes da pausa de loja ganham a coluna sem perder dados.
+const storeColumns = db.prepare("PRAGMA table_info(stores)").all() as { name: string }[];
+if (!storeColumns.some((c) => c.name === "paused")) {
+  db.exec("ALTER TABLE stores ADD COLUMN paused INTEGER NOT NULL DEFAULT 0");
+}
+
 export interface UserRow { id: number; name: string; email: string; pass_hash: string; plan: string; created_at: string }
 export interface StoreRow {
   id: number; owner_id: number; name: string; description: string; hours: string; locale: string;
   delivery_fee_cents: number; min_order_cents: number; logo_mime: string | null; logo: Uint8Array | null;
   bot_token_enc: string | null; bot_username: string; webhook_secret: string; webhook_status: string;
-  created_at: string;
+  paused: number; created_at: string;
 }
 export interface CategoryRow { id: number; store_id: number; name: string; sort: number; created_at: string }
 export interface ItemRow {

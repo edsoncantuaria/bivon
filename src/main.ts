@@ -1,4 +1,8 @@
-import "./styles.css";
+import "./styles/base.css";
+import "./styles/flap.css";
+import "./styles/app.css";
+import "./styles/landing.css";
+import "./styles/auth.css";
 import { mount } from "svelte";
 import App from "./App.svelte";
 

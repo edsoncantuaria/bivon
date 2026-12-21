@@ -1,14 +1,16 @@
 # Bivon
 
-Tienda en Telegram, sin perder el hilo de la conversación. Bivon le da a
+Pedidos en Telegram, del catálogo a la puerta. Bivon le da a
 cada tienda su propio bot de Telegram para pedidos y soporte: catálogo con
 foto, carrito, checkout con envío o retiro, ficha del pedido con avisos de
 estado, respuestas restringidas al catálogo y al FAQ de la propia tienda, y
 caja de atención humana donde la respuesta sale desde el panel, por el bot.
 
 ![Landing](docs/assets/landing-1440.png)
+![Landing 390](docs/assets/landing-390.png)
 ![Conversación en vivo con ficha del pedido](docs/assets/conversas-1440.png)
 ![Pedidos](docs/assets/pedidos-1440.png)
+![Catálogo](docs/assets/catalogo-1440.png)
 ![Conversación en el celular](docs/assets/conversas-390.png)
 
 English: [README.md](README.md) · Português: [README.pt-BR.md](README.pt-BR.md)
@@ -67,6 +69,16 @@ npm test
 npm run test:e2e
 npm run screenshots
 ```
+
+## Lista de producción
+
+- `NODE_ENV=production` (definido en el `Dockerfile`): al iniciar, el servidor avisa si `APP_URL` no usa HTTPS
+  (la cookie de sesión pierde `Secure`), si `APP_ENCRYPTION_KEY` tiene menos de 32 caracteres, si falta `SMTP_HOST` y
+  si `TELEGRAM_API_BASE`, `OPENROUTER_BASE_URL`, `STRIPE_API_BASE` o `MERCADO_PAGO_API_BASE` apuntan fuera del proveedor real.
+- El token de Telegram se pega en el panel y se guarda cifrado; nunca va a un archivo de env, log ni copia.
+- Los dobles de proveedor existen solo en `scripts/` y en las pruebas. La app no tiene seed, cuenta de demostración ni pago falso.
+- Por tienda: pausar/reanudar pedidos (Tienda), CSV de pedidos (Pedidos) y copia JSON completa con fotos (Tienda).
+  El cliente cancela su propio pedido desde el bot mientras esté `recibido`.
 
 ## Deploy
 

@@ -2,7 +2,15 @@ export interface User { id: number; name: string; email: string; plan: string }
 export interface Store {
   id: number; name: string; description: string; hours: string; locale: string;
   deliveryFeeCents: number; minOrderCents: number; hasLogo: boolean;
-  botConfigured: boolean; botUsername: string; webhookStatus: string; createdAt: string;
+  botConfigured: boolean; botUsername: string; webhookStatus: string; paused: boolean; createdAt: string;
+}
+export interface Counters {
+  unread: number; humanWaiting: number; newOrders: number; items: number; faqs: number;
+  conversations: number; orders: number;
+}
+export interface Report {
+  byStatus: Record<string, number>; deliveredCents: number; paidCents: number; openCents: number;
+  topItems: { name: string; qty: number }[];
 }
 export interface Category { id: number; storeId: number; name: string; sort: number }
 export interface Item {

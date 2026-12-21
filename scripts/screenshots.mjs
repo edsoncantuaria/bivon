@@ -9,7 +9,8 @@ const MOCK_PORT = 8899;
 const base = `http://127.0.0.1:${PORT}`;
 const dbFile = "/tmp/bivon-screenshots.db";
 rmSync(dbFile, { force: true });
-mkdirSync("capturas", { recursive: true });
+const OUT = process.env.SHOTS_DIR ?? "capturas";
+mkdirSync(OUT, { recursive: true });
 mkdirSync("docs/assets", { recursive: true });
 
 const server = spawn("node", ["scripts/e2e-server.mjs"], {
@@ -108,7 +109,7 @@ try {
     const page = await browser.newPage({ viewport: { width, height: width < 800 ? 844 : 900 } });
     await page.goto(base);
     await page.waitForTimeout(700);
-    await page.screenshot({ path: `capturas/landing-${width}.png` });
+    await page.screenshot({ path: `${OUT}/landing-${width}.png` });
     await page.close();
   }
 
@@ -152,7 +153,7 @@ try {
     await page.waitForTimeout(300);
   }
   await page.waitForTimeout(4700);
-  await page.screenshot({ path: "capturas/catalogo-1440.png" });
+  await page.screenshot({ path: `${OUT}/catalogo-1440.png` });
 
   await page.getByRole("button", { name: /Loja/ }).first().click();
   await page.getByLabel("Token do BotFather").fill("123456789:AAEabcdefghijklmnopqrstuvwxyz012345");
@@ -192,36 +193,40 @@ try {
   await page.getByText("Cliente Exemplo").first().waitFor();
   await page.waitForTimeout(4700);
   await page.evaluate(() => window.scrollTo(0, 0));
-  await page.screenshot({ path: "capturas/conversas-1440.png" });
+  await page.screenshot({ path: `${OUT}/conversas-1440.png` });
 
   await page.getByRole("button", { name: /Pedidos/ }).first().click();
   await page.getByText("Recebido").first().waitFor();
   await page.waitForTimeout(400);
   await page.evaluate(() => window.scrollTo(0, 0));
-  await page.screenshot({ path: "capturas/pedidos-1440.png" });
+  await page.screenshot({ path: `${OUT}/pedidos-1440.png` });
 
   for (const width of widths) {
     await page.setViewportSize({ width, height: width < 800 ? 844 : 900 });
     await page.waitForTimeout(350);
-    await page.screenshot({ path: `capturas/pedidos-${width}.png` });
+    await page.screenshot({ path: `${OUT}/pedidos-${width}.png` });
   }
   await page.setViewportSize({ width: 390, height: 844 });
   await page.locator(".bottom-bar").getByRole("button", { name: /Conversas/ }).click();
   await page.waitForTimeout(500);
   await page.evaluate(() => window.scrollTo(0, 0));
-  await page.screenshot({ path: "capturas/conversas-390.png" });
+  await page.screenshot({ path: `${OUT}/conversas-390.png` });
   await page.setViewportSize({ width: 768, height: 900 });
   await page.waitForTimeout(350);
-  await page.screenshot({ path: "capturas/conversas-768.png" });
+  await page.screenshot({ path: `${OUT}/conversas-768.png` });
   await page.setViewportSize({ width: 1366, height: 900 });
   await page.waitForTimeout(350);
-  await page.screenshot({ path: "capturas/conversas-1366.png" });
+  await page.screenshot({ path: `${OUT}/conversas-1366.png` });
 
   await browser.close();
-  copyFileSync("capturas/landing-1440.png", "docs/assets/landing-1440.png");
-  copyFileSync("capturas/conversas-1440.png", "docs/assets/conversas-1440.png");
-  copyFileSync("capturas/pedidos-1440.png", "docs/assets/pedidos-1440.png");
-  copyFileSync("capturas/conversas-390.png", "docs/assets/conversas-390.png");
+  copyFileSync(`${OUT}/landing-1440.png`, `${OUT}/landing-inicial-1440.png`);
+  copyFileSync(`${OUT}/conversas-1440.png`, `${OUT}/sistema-1440.png`);
+  copyFileSync(`${OUT}/landing-1440.png`, "docs/assets/landing-1440.png");
+  copyFileSync(`${OUT}/landing-390.png`, "docs/assets/landing-390.png");
+  copyFileSync(`${OUT}/catalogo-1440.png`, "docs/assets/catalogo-1440.png");
+  copyFileSync(`${OUT}/conversas-1440.png`, "docs/assets/conversas-1440.png");
+  copyFileSync(`${OUT}/pedidos-1440.png`, "docs/assets/pedidos-1440.png");
+  copyFileSync(`${OUT}/conversas-390.png`, "docs/assets/conversas-390.png");
   process.stdout.write("screenshots done\n");
 } finally {
   server.kill();

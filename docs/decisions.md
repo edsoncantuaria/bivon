@@ -1,17 +1,21 @@
 # Decisions
 
 ## Identity
-- Name: Bivon (coined, short). Web check on 2026-12-12: Telvo and Nuvik already
-  name existing software; no exact software named Bivon was found.
-- Field: deep plum-magenta `#4A0E2E` (hue ~330) on the landing; dense cold-neutral
-  app with contained magenta accent. Previous systems: Datvik cyan, Kevlo violet,
-  Dozra rust — all 40+ degrees away in field hue.
-- Form: a conversation thread with menu nodes and a detachable order ticket,
-  present on the landing, the main conversation screen and mobile.
-- Navigation: conversation rail on the left that becomes a bottom bar on mobile;
-  the main screen is the live conversation with its order ticket.
-- Anti-pattern: no two-column hero, no card grid, no standard sidebar, no pastel
-  wash, no generic Telegram blue. Type: Instrument Sans (single family).
+- Name: Bivon (coined, short). Re-evaluated in the 2026-12 renovation: pronounceable in pt/EN/ES, no software
+  homonym in the same segment, `bivon.com.br` free on Registro.br RDAP, `bivon.com` taken (parked), npm `bivon` free.
+  No domain registered.
+- Concept: a departure board. Each order is a row of mechanical flaps that flips from RECEIVED to DELIVERED;
+  the landing proves the real rule (minimum, fee, total from `shared/core.ts`) and then flips the status.
+- Field: chartreuse `#D2F03C` flat on the landing bar, hero and footer; olive-black ink `#12150A` on boards and
+  the app top bar; app body neutral `#F5F6F1`. Fonts: Chivo + Chivo Mono (local, OFL). Radius 6; message and
+  board shapes use one square corner (10/10/2/10).
+- Navigation: single top bar with live counters (unread, new orders). Reason: a bot operation is triage first,
+  so the counters sit on the tabs and the inbox plus order queue get the full width; bottom bar on mobile.
+- Signature motion: split-flap on status changes (`Flap.svelte`), transform/opacity only, `prefers-reduced-motion`
+  swaps text without animating.
+- Icons: `@lucide/svelte` plus a custom mark (B built from two flaps).
+- Fingerprint (registered in `projeto.json` before design): differs from Bazex, Rivta, Tovena, Relvo, Verla and
+  Zelink in at least 5 of 6 dimensions.
 
 ## Stack
 - Svelte 5 + Vite + TypeScript front end (previous system used React), Hono on
@@ -26,3 +30,10 @@
   Doubles exist only in tests and screenshots.
 - Provider base URLs are environment variables with real defaults, which is what
   lets the test doubles run without network or secrets.
+
+## Lifecycle and operations (2026-12 renovation)
+- Pause/resume per store (`stores.paused`, migrated in place): the bot keeps the catalog and FAQ open but does not close orders.
+- Customer self-cancel from the bot only while the order is `recebido`; stock is restored (`server/orders.ts`).
+- Counters, report and full JSON backup (`server/reports.ts`); the backup never includes the bot token or webhook secret.
+- Destructive actions (cancel order, delete FAQ/item/category/store, disconnect bot) use the product modal, never native dialogs.
+- Production env warnings in `server/env.ts`; provider doubles stay in tests and `scripts/`.

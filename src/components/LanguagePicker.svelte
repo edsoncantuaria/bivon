@@ -1,4 +1,6 @@
 <script lang="ts">
+  import ChevronDown from "@lucide/svelte/icons/chevron-down";
+  import Check from "@lucide/svelte/icons/check";
   import brFlag from "../assets/flags/br.svg";
   import usFlag from "../assets/flags/us.svg";
   import esFlag from "../assets/flags/es.svg";
@@ -33,7 +35,7 @@
     aria-label={`${label}: ${current.name}`} onclick={() => (open = !open)}>
     <img class="lang-flag" src={FLAGS[current.code]} alt="" width="20" height="15" />
     <span class="lang-code">{current.code}</span>
-    <span aria-hidden="true">▾</span>
+    <ChevronDown size={14} aria-hidden="true" />
   </button>
   {#if open}
     <ul class="lang-list" role="listbox" aria-label={label}>
@@ -44,7 +46,7 @@
             onclick={() => pick(option)}>
             <img class="lang-flag" src={FLAGS[option.code]} alt="" width="20" height="15" />
             <span class="lang-code">{option.code}</span>
-            <span class="lang-check" aria-hidden="true">{option.value === value ? "✓" : ""}</span>
+            <span class="lang-check" aria-hidden="true">{#if option.value === value}<Check size={14} />{/if}</span>
           </button>
         </li>
       {/each}

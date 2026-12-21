@@ -1,9 +1,13 @@
 <script lang="ts">
   import { api, ApiError, json, type User } from "../lib/api";
   import { errorText, t, type Locale } from "../lib/i18n";
-  let { locale, initialMode, resetToken, onauth, onback }: {
+  import ArrowLeft from "@lucide/svelte/icons/arrow-left";
+  import BrandMark from "./BrandMark.svelte";
+  import Flap from "./Flap.svelte";
+  import LanguagePicker from "./LanguagePicker.svelte";
+  let { locale, initialMode, resetToken, onauth, onback, onlocale }: {
     locale: Locale; initialMode: string; resetToken: string;
-    onauth: (user: User) => void; onback: () => void;
+    onauth: (user: User) => void; onback: () => void; onlocale: (value: string) => void;
   } = $props();
   // svelte-ignore state_referenced_locally
   let mode = $state(resetToken ? "reset" : initialMode);
@@ -47,38 +51,55 @@
 </script>
 
 <main class="auth-wrap">
-  <form class="auth-card" onsubmit={submit}>
-    <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
-    <h1>{title}</h1>
-    {#if error}<p class="form-error" role="alert">{error}</p>{/if}
-    {#if notice}<p class="form-notice" role="status">{notice}</p>{/if}
-    {#if mode === "register"}
-      <label class="field"><span>{t(locale, "myName")}</span>
-        <input bind:value={name} autocomplete="name" required minlength="2" /></label>
-    {/if}
-    {#if mode !== "reset"}
-      <label class="field"><span>{t(locale, "myEmail")}</span>
-        <input bind:value={email} type="email" autocomplete="email" required /></label>
-    {/if}
-    {#if mode !== "forgot"}
-      <label class="field"><span>{mode === "reset" ? t(locale, "newPassword") : t(locale, "myPassword")}</span>
-        <input bind:value={password} type="password" required minlength="8"
-          autocomplete={mode === "login" ? "current-password" : "new-password"} /></label>
-    {/if}
-    <button type="submit" class="btn primary big" disabled={busy}>
-      {mode === "register" ? t(locale, "register")
-        : mode === "forgot" ? t(locale, "sendReset")
-        : mode === "reset" ? t(locale, "savePassword")
-        : t(locale, "login")}
-    </button>
-    <div class="auth-links">
-      {#if mode === "login"}
-        <button type="button" class="link-btn" onclick={() => (mode = "register")}>{t(locale, "register")}</button>
-        <button type="button" class="link-btn" onclick={() => (mode = "forgot")}>{t(locale, "forgot")}</button>
-      {:else if mode !== "reset"}
-        <button type="button" class="link-btn" onclick={() => (mode = "login")}>{t(locale, "login")}</button>
-      {/if}
-      <button type="button" class="link-btn" onclick={onback}>{t(locale, "back")}</button>
+  <aside class="auth-side on-dark">
+    <span class="brand"><BrandMark size={30} bare /> Bivon</span>
+    <div class="auth-board" aria-hidden="true">
+      <strong>{t(locale, "authSide")}</strong>
+      <div><span class="mono">#0412</span><Flap text={t(locale, "flap_saiu")} width={10} tone="t-saiu xl" /></div>
+      <div><span class="mono">#0413</span><Flap text={t(locale, "flap_preparando")} width={10} tone="t-preparando xl" /></div>
+      <small class="mono">{t(locale, "authSideNote")}</small>
     </div>
-  </form>
+  </aside>
+  <div class="auth-main">
+    <div class="auth-top">
+      <button type="button" class="link-btn" onclick={onback}><ArrowLeft size={16} aria-hidden="true" />{t(locale, "back")}</button>
+      <LanguagePicker label={t(locale, "language")} value={locale} onchange={onlocale} options={[
+        { value: "pt-BR", code: "PT", name: "Português" },
+        { value: "en", code: "EN", name: "English" },
+        { value: "es", code: "ES", name: "Español" },
+      ]} />
+    </div>
+    <form class="auth-card" onsubmit={submit}>
+      <h1>{title}</h1>
+      {#if error}<p class="form-error" role="alert">{error}</p>{/if}
+      {#if notice}<p class="form-notice" role="status">{notice}</p>{/if}
+      {#if mode === "register"}
+        <label class="field"><span>{t(locale, "myName")}</span>
+          <input bind:value={name} autocomplete="name" required minlength="2" /></label>
+      {/if}
+      {#if mode !== "reset"}
+        <label class="field"><span>{t(locale, "myEmail")}</span>
+          <input bind:value={email} type="email" autocomplete="email" required /></label>
+      {/if}
+      {#if mode !== "forgot"}
+        <label class="field"><span>{mode === "reset" ? t(locale, "newPassword") : t(locale, "myPassword")}</span>
+          <input bind:value={password} type="password" required minlength="8"
+            autocomplete={mode === "login" ? "current-password" : "new-password"} /></label>
+      {/if}
+      <button type="submit" class="btn primary big" disabled={busy}>
+        {mode === "register" ? t(locale, "register")
+          : mode === "forgot" ? t(locale, "sendReset")
+          : mode === "reset" ? t(locale, "savePassword")
+          : t(locale, "login")}
+      </button>
+      <div class="auth-links">
+        {#if mode === "login"}
+          <button type="button" class="link-btn" onclick={() => (mode = "register")}>{t(locale, "register")}</button>
+          <button type="button" class="link-btn" onclick={() => (mode = "forgot")}>{t(locale, "forgot")}</button>
+        {:else if mode !== "reset"}
+          <button type="button" class="link-btn" onclick={() => (mode = "login")}>{t(locale, "login")}</button>
+        {/if}
+      </div>
+    </form>
+  </div>
 </main>

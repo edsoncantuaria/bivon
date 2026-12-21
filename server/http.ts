@@ -3,6 +3,8 @@ import { createHash } from "node:crypto";
 import { one, type UserRow } from "./db.js";
 
 export const SESSION_COOKIE = "bivon_session";
+/** Cookie Secure só quando a instalação é pública em https (APP_URL). */
+export const cookieSecure = (): string => ((process.env.APP_URL ?? "").startsWith("https://") ? "; Secure" : "");
 export const sha = (v: string): string => createHash("sha256").update(v).digest("hex");
 export const err = (c: Context, code: string, status: 400 | 401 | 403 | 404 | 409 | 429 | 502 | 503) =>
   c.json({ error: code }, status);

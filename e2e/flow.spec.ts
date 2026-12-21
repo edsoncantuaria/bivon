@@ -39,7 +39,7 @@ async function telegram(request: APIRequestContext, storeId: number, secret: str
 
 test("complete flow: account, store, catalog, bot order, handoff, status, billing", async ({ page, request }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: /sem perder o fio/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Pedido no Telegram/ })).toBeVisible();
   await page.getByRole("button", { name: "Abrir loja no Telegram" }).click();
   await page.getByLabel("Nome").fill("Dona Exemplo");
   await page.getByLabel("E-mail").fill("e2e@example.com");
