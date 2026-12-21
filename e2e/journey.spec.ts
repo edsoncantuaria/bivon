@@ -103,14 +103,19 @@ test("jornada: conta nova guiada, pausar, relatório, cancelar com modal, backup
   await page.getByRole("button", { name: /Pedidos/ }).first().click();
   await expect(page.getByText("Nenhum pedido ainda.")).toBeVisible();
 
-  // retomar: o pedido aparece na tabela, no contador da barra e na ficha
+  // retomar: o pedido aparece na tabela, o ponto de atenção acende na aba e a ficha abre
   await page.getByRole("button", { name: /Loja/ }).last().click();
   await page.getByRole("switch", { name: "Retomar pedidos" }).click();
   await expect(page.getByText("Pedidos retomados.")).toBeVisible();
   await buy();
   await page.getByRole("button", { name: /Pedidos/ }).first().click();
   await expect(page.locator(".dense-table tbody tr")).toHaveCount(1);
-  await expect(page.locator(".tabs .count", { hasText: "1" }).first()).toBeVisible();
+  // navegação sem número: ponto de atenção visível e nenhum dígito nas abas
+  await expect(page.locator(".tabs .attention").first()).toBeVisible();
+  await expect(page.locator(".tabs")).not.toContainText(/\d/);
+  const pedidosTab = page.locator(".tabs .tab", { hasText: "Pedidos" });
+  await expect(pedidosTab).toHaveAttribute("aria-label", "Pedidos · pedidos novos");
+  await expect(page.locator(".bottom-bar .attention").first()).toBeAttached();
 
   // relatório sob demanda
   await page.getByRole("button", { name: "Relatório" }).click();

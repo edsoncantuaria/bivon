@@ -43,7 +43,9 @@
 .seg{border:0;padding:18px 0 0;margin:0;display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid var(--ink-line)}
 .seg legend{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--on-ink-dim);padding:0 0 8px;float:left;width:100%}
 .seg button{background:none;border:1px solid var(--on-ink-dim);color:var(--on-ink);border-radius:var(--r);min-height:44px;padding:0 18px;font-weight:650}
+.seg button:hover{border-color:var(--on-ink)}
 .seg button[aria-pressed="true"]{background:var(--lime);border-color:var(--lime);color:var(--ink)}
+.seg button[aria-pressed="true"]:hover{border-color:var(--lime)}
 .seg:disabled button{opacity:.5}
 .proof-rule{color:var(--on-ink-dim);font-size:13px;padding-top:14px}
 .plate{background:var(--surface);color:var(--text);border-radius:var(--notch);padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:8px 8px 0 var(--lime)}

@@ -130,12 +130,22 @@ test("complete flow: account, store, catalog, bot order, handoff, status, billin
   await expect(popup.getByText("checkout")).toBeVisible();
   await popup.close();
 
-  for (const width of [390, 768, 1366, 1440]) {
+  for (const width of [390, 768, 1024, 1180, 1366, 1440]) {
     await page.setViewportSize({ width, height: width < 800 ? 844 : 900 });
     await page.waitForTimeout(250);
     const overflow = await page.evaluate(() =>
       document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow, `overflow at ${width}`).toBeLessThanOrEqual(1);
+    // colapso das abas: ícones puros na faixa intermediária, rótulos no desktop, barra inferior no mobile
+    if (width === 1024 || width === 1180) {
+      await expect(page.locator(".tabs .tab-label").first()).toBeHidden();
+      await expect(page.locator(".tabs .tab").first()).toBeVisible();
+    } else if (width === 1366 || width === 1440) {
+      await expect(page.locator(".tabs .tab-label").first()).toBeVisible();
+      await expect(page.locator(".bottom-bar")).toBeHidden();
+    } else {
+      await expect(page.locator(".bottom-bar")).toBeVisible();
+    }
   }
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.locator(".bottom-bar")).toBeVisible();

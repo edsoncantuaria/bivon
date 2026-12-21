@@ -24,10 +24,11 @@
     { id: "loja", label: "store", icon: SlidersHorizontal },
     { id: "cobranca", label: "billing", icon: Wallet },
   ] as const;
-  const badge = (id: string): { n: number; aria: Key } | null => {
+  /* ponto de atenção sem número: a quantidade vive na tela do domínio (lista de conversas, ficha do pedido) */
+  const badge = (id: string): Key | null => {
     if (!counters) return null;
-    if (id === "conversas" && counters.unread > 0) return { n: counters.unread, aria: "unreadAria" };
-    if (id === "pedidos" && counters.newOrders > 0) return { n: counters.newOrders, aria: "newOrdersAria" };
+    if (id === "conversas" && counters.unread > 0) return "unreadAria";
+    if (id === "pedidos" && counters.newOrders > 0) return "newOrdersAria";
     return null;
   };
   const languages = [
@@ -49,17 +50,18 @@
     {#each nav as item (item.id)}
       {@const b = badge(item.id)}
       <button type="button" class="tab" aria-current={view === item.id ? "page" : undefined}
+        aria-label={b ? `${t(locale, item.label)} · ${t(locale, b)}` : t(locale, item.label)}
         onclick={() => onview(item.id)}>
         <item.icon size={17} aria-hidden="true" />
-        <span>{t(locale, item.label)}</span>
-        {#if b}<span class="count" aria-label={`${b.n} ${t(locale, b.aria)}`}>{b.n}</span>{/if}
+        <span class="tab-label">{t(locale, item.label)}</span>
+        {#if b}<span class="attention" aria-hidden="true"></span>{/if}
       </button>
     {/each}
   </nav>
   <div class="topbar-end">
     <LanguagePicker label={t(locale, "language")} value={locale} onchange={onlocale} options={languages} />
-    <span class="user-chip" title={user.name}>{user.name}</span>
-    <button type="button" class="icon-btn" aria-label={t(locale, "logout")} title={t(locale, "logout")}
+    <span class="user-chip">{user.name}</span>
+    <button type="button" class="icon-btn" aria-label={t(locale, "logout")}
       onclick={onlogout}><LogOut size={18} aria-hidden="true" /></button>
   </div>
 </header>
@@ -67,10 +69,12 @@
 <nav class="bottom-bar" aria-label="Bivon">
   {#each nav as item (item.id)}
     {@const b = badge(item.id)}
-    <button type="button" aria-current={view === item.id ? "page" : undefined} onclick={() => onview(item.id)}>
+    <button type="button" aria-current={view === item.id ? "page" : undefined}
+      aria-label={b ? `${t(locale, item.label)} · ${t(locale, b)}` : t(locale, item.label)}
+      onclick={() => onview(item.id)}>
       <item.icon size={20} aria-hidden="true" />
       <small>{t(locale, item.label)}</small>
-      {#if b}<span class="count" aria-label={`${b.n} ${t(locale, b.aria)}`}>{b.n}</span>{/if}
+      {#if b}<span class="attention" aria-hidden="true"></span>{/if}
     </button>
   {/each}
 </nav>
