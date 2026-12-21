@@ -55,8 +55,8 @@
     <span class="brand"><BrandMark size={30} bare /> Bivon</span>
     <div class="auth-board" aria-hidden="true">
       <strong>{t(locale, "authSide")}</strong>
-      <div><span class="mono">#0412</span><StageFocus {locale} status="saiu" size="sm" /></div>
-      <div><span class="mono">#0413</span><StageFocus {locale} status="preparando" size="sm" /></div>
+      <div><span class="auth-order"><strong>{t(locale, "boardName1")}</strong><span class="mono">#0412 · {t(locale, "proofItem1")}</span></span><StageFocus {locale} status="saiu" size="sm" /></div>
+      <div><span class="auth-order"><strong>{t(locale, "boardName2")}</strong><span class="mono">#0413 · {t(locale, "proofItem2")}</span></span><StageFocus {locale} status="preparando" size="sm" /></div>
       <small class="mono">{t(locale, "authSideNote")}</small>
     </div>
   </aside>

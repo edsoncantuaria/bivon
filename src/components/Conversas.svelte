@@ -114,7 +114,7 @@
   });
 </script>
 
-<section class="conversas">
+<section class="conversas" class:onboarding={!loading && conversations.length === 0}>
   <aside class="conv-rail" aria-label={t(locale, "conversations")}>
     <h2>{t(locale, "welcomeBack")}</h2>
     <Picker label={t(locale, "channelFilter")} bind:value={channelFilter} options={[

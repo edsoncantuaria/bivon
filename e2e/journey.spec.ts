@@ -24,7 +24,7 @@ test("landing: a prova aplica mínimo e taxa e o painel avança o status", async
   await expect(page.locator(".plate-total .money")).toHaveText(/21,00/);
   await confirm.click();
   await page.getByRole("button", { name: "Avançar status" }).click();
-  await expect(page.locator(".plate .visually-hidden", { hasText: "Preparando" })).toHaveCount(1);
+  await expect(page.locator(".plate .stage[aria-label='Preparando']")).toHaveCount(1);
   await page.getByRole("button", { name: "Avançar status" }).click();
   await page.getByRole("button", { name: "Avançar status" }).click();
   await expect(page.getByRole("button", { name: "Novo pedido de exemplo" })).toBeVisible();
@@ -34,7 +34,11 @@ test("landing com reduced-motion mostra o painel pronto, sem animar", async ({ b
   const ctx = await browser.newContext({ reducedMotion: "reduce" });
   const page = await ctx.newPage();
   await page.goto("/");
-  await expect(page.locator(".board .visually-hidden", { hasText: "Entregue" }).first()).toBeAttached();
+  await expect(page.locator(".board .stage")).toHaveCount(3);
+  await expect(page.locator(".board .stage[aria-label='Saiu para entrega']")).toHaveCount(1);
+  await page.waitForTimeout(3200);
+  await expect(page.locator(".board .stage[aria-label='Saiu para entrega']")).toHaveCount(1);
+  await expect(page.locator(".board .stage[aria-label='Entregue']")).toHaveCount(0);
   const hidden = await page.locator(".hero-board").evaluate((el) => getComputedStyle(el).opacity);
   expect(hidden).toBe("1");
   await ctx.close();
@@ -126,10 +130,10 @@ test("jornada: conta nova guiada, pausar, relatório, cancelar com modal, backup
   await page.getByRole("button", { name: "Cancelar pedido" }).click();
   await expect(page.getByRole("dialog", { name: "Cancelar este pedido?" })).toBeVisible();
   await page.getByRole("button", { name: "Manter pedido" }).click();
-  await expect(page.locator(".ticket .visually-hidden", { hasText: "Recebido" })).toHaveCount(1);
+  await expect(page.locator(".ticket .stage[aria-label='Recebido']")).toHaveCount(1);
   await page.getByRole("button", { name: "Cancelar pedido" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Cancelar pedido" }).click();
-  await expect(page.locator(".ticket .visually-hidden", { hasText: "Cancelado" })).toHaveCount(1);
+  await expect(page.locator(".ticket .stage[aria-label='Cancelado']")).toHaveCount(1);
 
   // backup baixa JSON sem token
   const backup = await page.evaluate(async (id) => (await fetch(`/api/stores/${id}/export.json`)).text(), storeId);

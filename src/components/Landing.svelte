@@ -69,7 +69,7 @@
         </div>
         <figure class="channels-shot" use:reveal>
           <img src="/inbox-proof.png" width="1100" height="640" loading="lazy" alt={t(locale, "inboxProofAlt")} />
-          <figcaption class="mono">{t(locale, "inboxProofNote")}</figcaption>
+          <figcaption>{t(locale, "inboxProofNote")}</figcaption>
         </figure>
       </div>
     </section>
