@@ -5,8 +5,7 @@
   import Picker from "./Picker.svelte";
   import Modal from "./Modal.svelte";
   import StageFocus from "./StageFocus.svelte";
-  import Printer from "@lucide/svelte/icons/printer";
-  import CreditCard from "@lucide/svelte/icons/credit-card";
+  import Icon from "./Icon.svelte";
 
   let { locale, order, providers, onchanged, toast }: {
     locale: Locale; order: Order;
@@ -67,7 +66,7 @@
       <strong>{t(locale, "order")} #{order.id}</strong>
       <span class="muted"> · {order.customerName || "—"}</span>
     </div>
-    <StageFocus {locale} status={order.status} size="sm" plain />
+    <StageFocus {locale} status={order.status} size="sm" />
   </header>
   <ul class="ticket-items">
     {#each order.items as line (line.id)}
@@ -98,9 +97,9 @@
       </button>
     {/if}
     {#if remaining > 0 && (providers.stripe || providers.mercadopago)}
-      <button type="button" class="btn ghost" onclick={() => (payOpen = true)}><CreditCard size={16} aria-hidden="true" />{t(locale, "payOrder")}</button>
+      <button type="button" class="btn ghost" onclick={() => (payOpen = true)}><Icon name="card" size={16} />{t(locale, "payOrder")}</button>
     {/if}
-    <button type="button" class="btn ghost" onclick={printTicket}><Printer size={16} aria-hidden="true" />{t(locale, "printTicket")}</button>
+    <button type="button" class="btn ghost" onclick={printTicket}><Icon name="printer" size={16} />{t(locale, "printTicket")}</button>
     {#if order.status !== "entregue" && order.status !== "cancelado"}
       <button type="button" class="btn ghost danger-text" onclick={() => (confirmCancel = true)}>
         {t(locale, "cancelOrder")}

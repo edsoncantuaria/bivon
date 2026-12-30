@@ -7,8 +7,7 @@
   import StatusBadge from "./StatusBadge.svelte";
   import ChannelMark from "./ChannelMark.svelte";
   import Modal from "./Modal.svelte";
-  import Download from "@lucide/svelte/icons/download";
-  import ChartColumn from "@lucide/svelte/icons/chart-column";
+  import Icon from "./Icon.svelte";
 
   let { locale, store, providers, toast }: {
     locale: Locale; store: Store;
@@ -32,21 +31,30 @@
     }
   }
 
+  let request: AbortController | undefined;
+  let loadFailed = $state(false);
+
   async function load() {
+    request?.abort();
+    const { signal } = (request = new AbortController());
     loading = true;
+    error = "";
+    loadFailed = false;
     try {
       const parts = [filter && `status=${filter}`, channelFilter && `channel=${channelFilter}`].filter(Boolean);
       const query = parts.length > 0 ? `?${parts.join("&")}` : "";
-      const data = await api<{ orders: Order[] }>(`/api/stores/${store.id}/orders${query}`);
+      const data = await api<{ orders: Order[] }>(`/api/stores/${store.id}/orders${query}`, { signal });
       orders = data.orders;
       if (selectedId === null && orders.length > 0) selectedId = (orders[0] as Order).id;
     } catch (e) {
+      if (signal.aborted) return;
+      loadFailed = true;
       error = errorText(locale, e instanceof ApiError ? e.code : "generic");
     } finally {
-      loading = false;
+      if (!signal.aborted) loading = false;
     }
   }
-  $effect(() => { void store.id; void filter; void channelFilter; void load(); });
+  $effect(() => { void store.id; void filter; void channelFilter; void load(); return () => request?.abort(); });
   function onChanged(order: Order) {
     orders = orders.map((o) => (o.id === order.id ? order : o));
   }
@@ -65,13 +73,17 @@
         { value: "whatsapp", label: "WhatsApp" },
         { value: "telegram", label: "Telegram" },
       ]} />
-      <button type="button" class="btn ghost" onclick={openReport}><ChartColumn size={16} aria-hidden="true" />{t(locale, "reportOpen")}</button>
-      <a class="btn ghost" href={`/api/stores/${store.id}/orders.csv`}><Download size={16} aria-hidden="true" />{t(locale, "exportCsv")}</a>
+      <button type="button" class="btn ghost" onclick={openReport}><Icon name="chart" size={16} />{t(locale, "reportOpen")}</button>
+      <a class="btn ghost" href={`/api/stores/${store.id}/orders.csv`}><Icon name="download" size={16} />{t(locale, "exportCsv")}</a>
     </div>
   </header>
-  {#if error}<p class="form-error" role="alert">{error}</p>{/if}
+  {#if error}
+    <div class="form-error load-error" role="alert"><span>{error}</span>
+      {#if loadFailed}<button type="button" class="btn ghost" onclick={load}>{t(locale, "retry")}</button>{/if}
+    </div>
+  {/if}
   {#if loading}<p class="muted">{t(locale, "loading")}</p>
-  {:else if orders.length === 0}<p class="empty-note">{t(locale, "ordersEmpty")}</p>{/if}
+  {:else if orders.length === 0 && !loadFailed}<p class="empty-note">{t(locale, "ordersEmpty")}</p>{/if}
 
   <div class="orders-layout">
     <div class="card table-card">

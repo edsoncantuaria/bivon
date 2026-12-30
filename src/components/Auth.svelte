@@ -1,9 +1,8 @@
 <script lang="ts">
   import { api, ApiError, json, type User } from "../lib/api";
   import { errorText, t, type Locale } from "../lib/i18n";
-  import ArrowLeft from "@lucide/svelte/icons/arrow-left";
+  import Icon from "./Icon.svelte";
   import BrandMark from "./BrandMark.svelte";
-  import StageFocus from "./StageFocus.svelte";
   import LanguagePicker from "./LanguagePicker.svelte";
   let { locale, initialMode, resetToken, onauth, onback, onlocale }: {
     locale: Locale; initialMode: string; resetToken: string;
@@ -51,18 +50,8 @@
 </script>
 
 <main class="auth-wrap">
-  <aside class="auth-side on-dark">
-    <span class="brand"><BrandMark size={30} bare /> Bivon</span>
-    <div class="auth-board" aria-hidden="true">
-      <strong>{t(locale, "authSide")}</strong>
-      <div><span class="auth-order"><strong>{t(locale, "boardName1")}</strong><span class="mono">#0412 · {t(locale, "proofItem1")}</span></span><StageFocus {locale} status="saiu" size="sm" /></div>
-      <div><span class="auth-order"><strong>{t(locale, "boardName2")}</strong><span class="mono">#0413 · {t(locale, "proofItem2")}</span></span><StageFocus {locale} status="preparando" size="sm" /></div>
-      <small class="mono">{t(locale, "authSideNote")}</small>
-    </div>
-  </aside>
-  <div class="auth-main">
     <div class="auth-top">
-      <button type="button" class="link-btn" onclick={onback}><ArrowLeft size={16} aria-hidden="true" />{t(locale, "back")}</button>
+      <button type="button" class="link-btn" onclick={onback}><Icon name="arrowLeft" size={16} />{t(locale, "back")}</button>
       <LanguagePicker label={t(locale, "language")} value={locale} onchange={onlocale} options={[
         { value: "pt-BR", code: "PT", name: "Português" },
         { value: "en", code: "EN", name: "English" },
@@ -70,6 +59,7 @@
       ]} />
     </div>
     <form class="auth-card" onsubmit={submit}>
+      <span class="brand"><BrandMark size={30} /> Bivon</span>
       <h1>{title}</h1>
       {#if error}<p class="form-error" role="alert">{error}</p>{/if}
       {#if notice}<p class="form-notice" role="status">{notice}</p>{/if}
@@ -101,5 +91,4 @@
         {/if}
       </div>
     </form>
-  </div>
 </main>

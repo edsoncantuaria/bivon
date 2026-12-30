@@ -18,9 +18,14 @@ export async function jsonBody(c: Context): Promise<Record<string, unknown>> {
   }
 }
 const buckets = new Map<string, { count: number; resetAt: number }>();
+/** IP do cliente: o que a Cloudflare informa; senão o salto mais à direita, escrito pelo nosso proxy. */
+export function clientIp(c: Context): string {
+  return c.req.header("cf-connecting-ip")?.trim()
+    || c.req.header("x-forwarded-for")?.split(",").at(-1)?.trim()
+    || "local";
+}
 export function rateLimited(c: Context, bucket: string, limit: number, windowMs = 15 * 60_000): boolean {
-  const ip = c.req.header("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
-  const key = `${bucket}:${ip}`;
+  const key = `${bucket}:${clientIp(c)}`;
   const now = Date.now();
   const entry = buckets.get(key);
   if (!entry || entry.resetAt < now) {

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import Check from "@lucide/svelte/icons/check";
+  import Icon from "./Icon.svelte";
   import { t, type Key, type Locale } from "../lib/i18n";
   import type { Counters, Store } from "../lib/api";
 
@@ -23,7 +23,7 @@
   <ol class="steps">
     {#each steps as step, i (step.key)}
       <li class="step" class:done={step.done}>
-        <span class="step-mark" aria-hidden="true">{#if step.done}<Check size={15} />{:else}{i + 1}{/if}</span>
+        <span class="step-mark" aria-hidden="true">{#if step.done}<Icon name="check" size={15} />{:else}{i + 1}{/if}</span>
         <span class="step-text"><strong>{t(locale, step.key as Key)}</strong><small>{t(locale, step.text as Key)}</small></span>
         {#if i === current && step.view}
           <button type="button" class="btn primary" onclick={() => onview(step.view)}>{t(locale, "onbGo")}</button>

@@ -14,6 +14,7 @@ Português: [README.pt-BR.md](README.pt-BR.md) · Español: [README.es.md](READM
 
 Svelte 5 + Vite + TypeScript, Hono on Node 24, grammY, `node:sqlite`.
 Interface in Portuguese, English and Spanish.
+Billing and sign out live in the account menu. Icons: [Iconoir](public/licenses/iconoir-MIT.txt) (MIT).
 
 ## Run locally
 

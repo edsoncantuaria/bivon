@@ -121,7 +121,17 @@ test("complete flow: account, store, catalog, bot order, handoff, status, billin
   await expect(page.getByText("Cliente avisado pelo canal da conversa.")).toBeVisible();
   await expect(page.getByText("Preparando").first()).toBeVisible();
 
-  await page.getByRole("button", { name: /Cobrança/ }).first().click();
+  // Cobrança vive no menu da conta, fora das abas operacionais
+  await expect(page.locator(".tabs, .bottom-bar").getByRole("button", { name: /Cobrança/ })).toHaveCount(0);
+  const account = page.getByRole("button", { name: /Conta:/ });
+  await account.click();
+  await expect(account).toHaveAttribute("aria-expanded", "true");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("menu")).toHaveCount(0);
+  await expect(account).toBeFocused();
+  await account.press("Enter");
+  await page.getByRole("menuitem", { name: "Cobrança" }).click();
+  await expect(page.locator('.tabs [aria-current="page"]')).toHaveCount(0);
   await expect(page.getByText("Assinatura e recebimentos")).toBeVisible();
   await page.getByRole("button", { name: "Assinar este plano" }).first().click();
   const popupPromise = page.waitForEvent("popup");
@@ -151,4 +161,7 @@ test("complete flow: account, store, catalog, bot order, handoff, status, billin
   await expect(page.locator(".bottom-bar")).toBeVisible();
   await page.locator(".bottom-bar").getByRole("button", { name: /Conversas/ }).click();
   await expect(page.getByText("Cliente Exemplo").first()).toBeVisible();
+  await page.getByRole("button", { name: /Conta:/ }).click();
+  await page.getByRole("menuitem", { name: "Cobrança" }).click();
+  await expect(page.getByText("Assinatura e recebimentos")).toBeVisible();
 });

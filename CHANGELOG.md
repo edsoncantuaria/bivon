@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.2.0 — 2026-12-30
+
+- New identity: deep olive `#435A14` accent on a light field, 1px hairlines, 3–4px radii; the chartreuse field
+  and dark top bar are gone. Icons moved from Lucide to Iconoir (inline SVG, MIT).
+- Landing: compact headline band above a full-width dispatch board with four order rows.
+- The corner-bracket stage frame is back and slides to the current stage (landing, proof and order ticket).
+- Billing left the tabs and lives, with sign out, in the account menu (desktop and mobile, keyboard accessible).
+- Sign-in is a single centered card.
+- Rate limit now keys on `cf-connecting-ip`, then the rightmost `x-forwarded-for` hop.
+- Stale loads are cancelled; a network failure shows an error with retry and keeps the session.
+- Modals lock page scroll; modals, conversation and order lists keep their own scroll.
+
 ## 1.1.0 — 2026-12-21
 
 - Final-customer polish: the landing proof is now a light, spacious orders board

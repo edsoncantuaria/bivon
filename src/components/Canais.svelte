@@ -5,7 +5,7 @@
   import Info from "./Info.svelte";
   import Modal from "./Modal.svelte";
   import Switch from "./Switch.svelte";
-  import Copy from "@lucide/svelte/icons/copy";
+  import Icon from "./Icon.svelte";
 
   let { locale, store, encryptionConfigured, toast, onSaved, onchanged }: {
     locale: Locale; store: Store; encryptionConfigured: boolean;
@@ -140,7 +140,7 @@
       {#if info?.webhookUrl}
         <div class="copy-row">
           <output class="mono url-out">{info.webhookUrl}</output>
-          <button type="button" class="btn ghost" onclick={copyUrl}><Copy size={16} aria-hidden="true" />{t(locale, "copyUrl")}</button>
+          <button type="button" class="btn ghost" onclick={copyUrl}><Icon name="copy" size={16} />{t(locale, "copyUrl")}</button>
         </div>
       {:else}<p class="muted small">{t(locale, "waWebhookNeedsUrl")}</p>{/if}
     </div>

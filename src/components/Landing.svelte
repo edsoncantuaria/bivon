@@ -1,8 +1,5 @@
 <script lang="ts">
-  import LayoutGrid from "@lucide/svelte/icons/layout-grid";
-  import ShoppingBasket from "@lucide/svelte/icons/shopping-basket";
-  import MessageCircleQuestion from "@lucide/svelte/icons/message-circle-question";
-  import BellRing from "@lucide/svelte/icons/bell-ring";
+  import Icon from "./Icon.svelte";
   import { t, type Key, type Locale } from "../lib/i18n";
   import { formatMoney } from "../../shared/core";
   import { reveal } from "../lib/reveal";
@@ -19,10 +16,10 @@
   } = $props();
 
   const steps = [
-    { icon: LayoutGrid, title: "step1", text: "step1t" },
-    { icon: ShoppingBasket, title: "step2", text: "step2t" },
-    { icon: MessageCircleQuestion, title: "step3", text: "step3t" },
-    { icon: BellRing, title: "step4", text: "step4t" },
+    { icon: "grid", title: "step1", text: "step1t" },
+    { icon: "bag", title: "step2", text: "step2t" },
+    { icon: "chatQuestion", title: "step3", text: "step3t" },
+    { icon: "bell", title: "step4", text: "step4t" },
   ] as const;
   const planText: Record<string, Key> = { free: "planFree", essencial: "planEssencial", loja: "planLoja" };
   const languages = [
@@ -34,7 +31,7 @@
 
 <div class="landing">
   <header class="site-bar">
-    <a class="brand" href="#topo" aria-label="Bivon"><BrandMark size={30} /> Bivon</a>
+    <a class="brand" href="#topo" aria-label="Bivon"><BrandMark size={28} /> Bivon</a>
     <nav class="site-links" aria-label="Bivon">
       <a href="#canais">{t(locale, "navChannels")}</a>
       <a href="#prova">{t(locale, "navProof")}</a>
@@ -49,12 +46,19 @@
 
   <main id="topo">
     <section class="hero">
-      <div class="hero-copy" use:reveal>
-        <h1>{t(locale, "tagline")}</h1>
-        <p class="hero-lead">{t(locale, "heroLead")}</p>
-        <button type="button" class="btn primary big" onclick={onstart}>{t(locale, "startStore")}</button>
+      <div class="wrap">
+        <div class="hero-band" use:reveal>
+          <div class="hero-copy">
+            <h1>{t(locale, "tagline")}</h1>
+            <p class="hero-lead">{t(locale, "heroLead")}</p>
+          </div>
+          <div class="hero-side">
+            <p class="hero-channels"><ChannelMark channel="whatsapp" /><ChannelMark channel="telegram" /></p>
+            <button type="button" class="btn primary big" onclick={onstart}>{t(locale, "startStore")}</button>
+          </div>
+        </div>
+        <div class="hero-board" use:reveal><LandingBoard {locale} /></div>
       </div>
-      <div class="hero-board" use:reveal><LandingBoard {locale} /></div>
     </section>
 
     <section class="channels-sec" id="canais">
@@ -74,7 +78,7 @@
       </div>
     </section>
 
-    <section class="proof on-dark" id="prova">
+    <section class="proof" id="prova">
       <div class="wrap">
         <div class="proof-copy" use:reveal>
           <h2>{t(locale, "proofTitle")}</h2>
@@ -91,7 +95,7 @@
           {#each steps as step, i (step.title)}
             <li use:reveal>
               <span class="step-no mono">0{i + 1}</span>
-              <step.icon size={26} aria-hidden="true" />
+              <Icon name={step.icon} size={22} />
               <h3>{t(locale, step.title)}</h3>
               <p>{t(locale, step.text)}</p>
             </li>
@@ -123,7 +127,7 @@
 
   <footer class="foot-band">
     <div class="wrap foot-in">
-      <span class="brand"><BrandMark size={30} /> Bivon</span>
+      <span class="brand"><BrandMark size={28} /> Bivon</span>
       <p>{t(locale, "footerNote")}</p>
     </div>
   </footer>

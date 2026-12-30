@@ -1,6 +1,5 @@
 <script lang="ts">
-  import Plus from "@lucide/svelte/icons/plus";
-  import Minus from "@lucide/svelte/icons/minus";
+  import Icon from "./Icon.svelte";
   import { t, type Locale } from "../lib/i18n";
   import { canTransition, cartSubtotal, formatMoney, orderTotal, type CartLine } from "../../shared/core";
   import StageFocus from "./StageFocus.svelte";
@@ -44,10 +43,10 @@
           <span class="money muted">{formatMoney(item.priceCents, locale)}</span></div>
         <div class="stepper">
           <button type="button" aria-label={`${t(locale, item.key)} −`} disabled={placed !== null || (qty[item.itemId] ?? 0) === 0}
-            onclick={() => step(item.itemId, -1)}><Minus size={16} aria-hidden="true" /></button>
+            onclick={() => step(item.itemId, -1)}><Icon name="minus" size={16} /></button>
           <output class="mono" aria-label={t(locale, item.key)}>{qty[item.itemId]}</output>
           <button type="button" aria-label={`${t(locale, item.key)} +`} disabled={placed !== null}
-            onclick={() => step(item.itemId, 1)}><Plus size={16} aria-hidden="true" /></button>
+            onclick={() => step(item.itemId, 1)}><Icon name="plus" size={16} /></button>
         </div>
       </div>
     {/each}
@@ -66,7 +65,7 @@
       <strong>{t(locale, "ticket")}{placed ? ` #${String(placed.id).padStart(4, "0")}` : ""}</strong>
       
     </header>
-    {#if placed}<StageFocus {locale} status={placed.status} plain />{/if}
+    {#if placed}<StageFocus {locale} status={placed.status} />{/if}
     {#if lines.length === 0}
       <p class="plate-empty">{t(locale, "proofEmpty")}</p>
     {:else}

@@ -1,6 +1,5 @@
 <script lang="ts">
-  import MessageCircle from "@lucide/svelte/icons/message-circle";
-  import Send from "@lucide/svelte/icons/send";
+  import Icon from "./Icon.svelte";
   import type { ChannelType } from "../lib/api";
 
   let { channel, compact = false }: { channel: ChannelType; compact?: boolean } = $props();
@@ -8,6 +7,6 @@
 </script>
 
 <span class="channel-mark" class:wa={channel === "whatsapp"} class:compact>
-  {#if channel === "whatsapp"}<MessageCircle size={13} aria-hidden="true" />{:else}<Send size={13} aria-hidden="true" />{/if}
+  {#if channel === "whatsapp"}<Icon name="chat" size={13} />{:else}<Icon name="send" size={13} />{/if}
   <span class:visually-hidden={compact}>{label}</span>
 </span>

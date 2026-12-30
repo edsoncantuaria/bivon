@@ -1,14 +1,14 @@
 # Diferenciação — Bivon (renovação 11/42)
 
-**Conceito:** painel de pedidos. Cada pedido é um cartão claro e espaçado com selo de canal, valor, pílula de status e trilha de progresso de quatro segmentos que preenche a cada etapa.
+**Conceito:** painel de remessas. Cada pedido é uma linha com selo de canal, itens, valor e as quatro etapas, com a moldura em colchetes sobre a etapa atual.
 
 | Dimensão | Bivon | Vizinhos mais próximos |
 |---|---|---|
-| Layout | faixas de largura total: hero chartreuse + painel de pedidos claro, prova interativa, etapas em colunas com régua, planos em linhas | Bazex (rio de conversa), Tovena (leque de canais) |
-| Tipografia | Chivo + Chivo Mono | Albert/Familjen/Bricolage |
-| Cor | chartreuse chapado + tinta oliva-preta | Zelink (lima só como nó) |
-| Forma | quina vincada (3 cantos 10px, 1 reto), botões raio 6 | Kordo (encaixe), Tavri (chanfro) |
-| Navegação | barra superior com contadores vivos; barra inferior no celular | Relvo (barra superior, outro desenho) |
-| Movimento | trilha de progresso do pedido preenchendo por etapa, um pedido por vez | nenhum vizinho |
+| Layout | faixa tipográfica compacta sobre painel de remessas em largura total | Jovara (pipeline de regra), Pario (coluna editorial) |
+| Tipografia | Chivo + Chivo Mono | Funnel (Jovara), Bricolage (Pario, Tovena) |
+| Cor | campo claro + Oliva Profundo `#435A14` | Jovara (violeta), Pario (ocre) |
+| Forma | placas retas, fio 1px, raio 3–4px | Jovara e Pario têm forma próxima |
+| Navegação | barra superior clara, menu da conta; barra inferior no celular | Pario (barra superior), Jovara (rail) |
+| Movimento | colchetes deslizando até a etapa atual | nenhum vizinho |
 
 Referências por fonte e registro completo: `BIVON-NOTAS.md`.

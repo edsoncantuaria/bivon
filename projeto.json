@@ -1,42 +1,60 @@
 {
   "nome": "Bivon",
   "slug": "bivon",
-  "renovacao": "11/42 — identidade 11 (substitui ameixa-magenta/Instrument Sans/fio com nós)",
-  "descricao": "Loja no Telegram: catálogo, pedido e suporte no mesmo chat, com acompanhamento do pedido num painel de remessas com moldura de foco.",
-  "conceito": "Painel de remessas: cada pedido é uma linha com as quatro etapas e uma moldura de foco em colchetes que desliza até a etapa atual. A landing prova a regra real (mínimo, taxa, total) e depois move a moldura; o app repete o movimento na ficha do pedido.",
+  "renovacao": "11/42 — Oliva Profundo + Chivo + Iconoir (substitui o campo chartreuse e a tinta oliva-preta)",
+  "descricao": "Pedidos no WhatsApp e no Telegram: catálogo, carrinho e suporte na mesma conversa, com cada pedido acompanhado num painel de remessas.",
+  "conceito": "Painel de remessas em largura total: cada pedido é uma linha com as quatro etapas e uma moldura de foco em colchetes que desliza até a etapa atual.",
   "fingerprint": {
-    "layout_composicao": "Landing em faixas de largura total: hero chartreuse com manchete à esquerda e painel de partidas preto (4 linhas de pedido) ocupando a direita/abaixo; prova interativa 'monte o pedido' em duas colunas assimétricas (itens | placa de total) com regra real de shared/core; trilho de 4 etapas horizontal; planos em linhas tabulares (não cartões). Sem hero centralizado, sem rio de conversa, sem fio vertical.",
-    "tipografia": "Chivo variável (títulos 800, texto 400–600, entrelinha apertada) + Chivo Mono variável para números, #pedido, preços e placas. Arquivos locais woff2, OFL, sem CDN.",
-    "cor_campo": "Campo chartreuse #D2F03C chapado no hero e no rodapé; tinta oliva-preta #12150A nas placas, topbar e texto; app em neutro #F5F6F1 com branco; acento só lima sobre tinta e verde-oliva #3F5A0E em links/foco sobre claro. Estados com ícone+rótulo: entregue #1F6B3A, preparando #8A5A00, saiu #1D4F91, cancelado #5B5F55.",
-    "forma": "Quina vincada: retângulos com 3 cantos de 10px e 1 canto reto de 2px (mensagens, placas, cartões de prova); botões e campos com raio 6px; etapas em tira de tinta com colchetes de canto. Sem pílula, sem rabicho de balão, sem picote.",
-    "navegacao": "Barra superior única (landing: logo, âncoras Prova/Etapas/Planos, bandeiras, Entrar; app: seletor de loja em combobox, abas Conversas/Pedidos/Catálogo/Loja/Cobrança com contadores vivos de não lidas e pedidos novos, bandeiras, menu do usuário). No celular 390 vira barra inferior com os mesmos contadores. Escolha por operação de bot: triagem por contador no topo e largura total para caixa de conversa + fila de pedidos.",
-    "movimento": "Interação-assinatura moldura de foco (padrão TrueFocus do React Bits, reescrito): colchetes de canto deslizam por translateX até a etapa atual enquanto as demais esmaecem por opacity (350–400 ms); só transform/opacity; prefers-reduced-motion remove a transição; IntersectionObserver inicia o painel ao entrar na tela. SplitFlapText descartado por já ter sido usado no Mirton."
+    "layout_composicao": "Landing Full-Width Dispatch Board: faixa tipográfica compacta (1.3fr manchete | 0.7fr canais + CTA) e, abaixo, painel de remessas em 100% da largura (1160px) com 4 linhas tabulares de pedido; seções alternando branco e #F6F7F4 com fios 1px.",
+    "tipografia": "Chivo Variable (títulos e interface) + Chivo Mono Variable (números, #pedido, preços, horários, tabular-nums); woff2 locais, OFL.",
+    "cor_campo": "Campo claro #F6F7F4 e superfícies brancas; Oliva Profundo #435A14 só em ação primária, item ativo, foco e moldura; sem chartreuse, sem barra escura, sem gradiente.",
+    "forma": "Placas retas com fios 1px, raios 3–4px, sem sombra decorativa; selo quadrado oliva com B branco geométrico; ícones Iconoir traço 1.75.",
+    "navegacao": "Topbar clara com loja, quatro abas operacionais (filete 2px), bandeiras e menu da conta (Cobrança e Sair); barra inferior de 4 destinos no celular.",
+    "movimento": "Moldura de foco em colchetes desliza por translateX (280ms) até a etapa atual enquanto as demais esmaecem por opacity; dropdowns origin-aware 160ms e modais scale+fade 180ms; desligado em prefers-reduced-motion."
   },
   "diferenca_vs_irmaos": {
-    "Bazex": "layout, tipografia, cor, forma, movimento diferem (5/6); nav barra superior vs rio.",
-    "Rivta": "layout, tipografia, cor, forma, navegação, movimento (6/6).",
     "Tovena": "layout, tipografia, cor, forma, movimento (5/6).",
-    "Relvo": "layout, tipografia, cor, forma, movimento (5/6); navegação também é barra superior.",
-    "Verla": "layout, tipografia, cor, forma, navegação, movimento (6/6).",
-    "Zelink": "layout, tipografia, cor (lima aqui é campo, lá é nó sobre verde profundo), forma, navegação, movimento (6/6)."
+    "Jovara": "layout, tipografia, cor, navegação, movimento (5/6); forma é próxima (raio 3–4, fio 1px).",
+    "Sazumi": "ver _padrao/fingerprints.md e o projeto.json do irmão: layout, tipografia, cor, movimento (4/6 ou mais).",
+    "Pario": "layout, tipografia, cor (oliva sobre off-white x ocre sobre papel pedra), movimento (4/6); forma e navegação próximas."
   },
   "paleta": {
-    "campo": { "chartreuse": "#D2F03C", "chartreuse_escuro": "#B8D82A", "chartreuse_texto": "#12150A" },
-    "tinta": { "tinta": "#12150A", "tinta_2": "#1C2010", "linha_tinta": "#2F3519", "texto_sobre_tinta": "#EEF2DC", "apagado_sobre_tinta": "#A3AB86" },
-    "app": { "fundo": "#F5F6F1", "superficie": "#FFFFFF", "linha": "#DDE0D3", "linha_forte": "#B9BEAA", "texto": "#161A0D", "texto_apagado": "#565C46", "acento_claro": "#3F5A0E" },
-    "estados": { "recebido": "#4B5320", "preparando": "#8A5A00", "saiu": "#1D4F91", "entregue": "#1F6B3A", "cancelado": "#5B5F55", "perigo": "#A3321C" }
+    "bg": "#F6F7F4",
+    "surface": "#FFFFFF",
+    "surface_subtle": "#ECEFE7",
+    "ink": "#15190E",
+    "ink_2": "#505746",
+    "ink_3": "#646C58",
+    "accent": "#435A14",
+    "accent_strong": "#34470E",
+    "accent_soft": "#EEF3E2",
+    "ok": "#1F6B3A",
+    "warn": "#8A5A00",
+    "info": "#1D4F91",
+    "danger": "#A3321C"
   },
   "fontes": {
     "display_ui": "Chivo Variable",
     "mono": "Chivo Mono Variable",
-    "arquivos_locais": ["public/fonts/chivo-latin-wght-normal.woff2", "public/fonts/chivo-latin-ext-wght-normal.woff2", "public/fonts/chivo-mono-latin-wght-normal.woff2", "public/fonts/chivo-mono-latin-ext-wght-normal.woff2"],
+    "arquivos_locais": [
+      "public/fonts/chivo-latin-wght-normal.woff2",
+      "public/fonts/chivo-latin-ext-wght-normal.woff2",
+      "public/fonts/chivo-mono-latin-wght-normal.woff2",
+      "public/fonts/chivo-mono-latin-ext-wght-normal.woff2"
+    ],
     "licenca": "OFL 1.1 (public/fonts/OFL.txt)",
     "cdn_runtime": false
   },
   "icones": {
-    "pacote": "@lucide/svelte (Inbox, PackageCheck, Tags, SlidersHorizontal, Wallet, LogOut, Pause, Play, Download, X, Plus, Check)",
-    "marca_propria": "Quadrado tinta com duas abas em lima formando a letra B; favicon, landing, login, app e og.png."
+    "pacote": "Iconoir 7.12.2 (MIT), SVGs oficiais em src/components/Icon.svelte, traço 1.75",
+    "licenca": "public/licenses/iconoir-MIT.txt",
+    "marca_propria": "Selo quadrado oliva com símbolo B branco; favicon, landing, login, app e og.png."
   },
-  "tema": { "og": "public/og.png (1200x630, gerado por scripts/og.mjs)", "theme_color": "#D2F03C", "selecao": "#12150A sobre #D2F03C", "favicon": "placa B lima sobre tinta" },
+  "tema": {
+    "og": "public/og.png (1200x630, gerado por scripts/og.mjs)",
+    "theme_color": "#435A14",
+    "selecao": "#FFFFFF sobre #435A14",
+    "favicon": "selo oliva com B branco"
+  },
   "demo": "A prova da landing usa itens rotulados 'exemplo' e a regra real de shared/core (subtotal, taxa de entrega, pedido mínimo). Nenhum preço real é prometido."
 }

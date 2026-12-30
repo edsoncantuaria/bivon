@@ -1,5 +1,5 @@
 <script lang="ts">
-  import ChevronDown from "@lucide/svelte/icons/chevron-down";
+  import Icon from "./Icon.svelte";
   interface Option { value: string; label: string }
   let { label, value = $bindable(), options, onchange, extraLabel, onextra }: {
     label: string; value: string; options: Option[];
@@ -19,7 +19,7 @@
   <span class="field-label" id={`lbl-${label}`}>{label}</span>
   <button type="button" class="picker-btn" aria-haspopup="listbox" aria-expanded={open}
     aria-labelledby={`lbl-${label}`} onclick={() => (open = !open)}>
-    <span>{current}</span><ChevronDown size={16} aria-hidden="true" />
+    <span>{current}</span><Icon name="chevronDown" size={16} />
   </button>
   {#if open}
     <div class="picker-list" role="listbox" aria-label={label}>

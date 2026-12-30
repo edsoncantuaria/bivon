@@ -6,10 +6,7 @@
   import PhotoField from "./PhotoField.svelte";
   import Modal from "./Modal.svelte";
   import Switch from "./Switch.svelte";
-  import ImageIcon from "@lucide/svelte/icons/image";
-  import Check from "@lucide/svelte/icons/check";
-  import X from "@lucide/svelte/icons/x";
-  import Plus from "@lucide/svelte/icons/plus";
+  import Icon from "./Icon.svelte";
 
   let { locale, store, toast }: { locale: Locale; store: Store; toast: (msg: string) => void } = $props();
 
@@ -31,18 +28,27 @@
   let itemPhotoRemoved = $state(false);
   let confirmDelete = $state<{ kind: string; id: number; name: string } | null>(null);
 
+  let request: AbortController | undefined;
+  let loadFailed = $state(false);
+
   async function load() {
+    request?.abort();
+    const { signal } = (request = new AbortController());
+    loadFailed = false;
     try {
-      const data = await api<{ categories: Category[]; items: Item[] }>(`/api/stores/${store.id}/catalog`);
+      const data = await api<{ categories: Category[]; items: Item[] }>(`/api/stores/${store.id}/catalog`, { signal });
+      error = "";
       categories = data.categories;
       items = data.items;
     } catch (e) {
+      if (signal.aborted) return;
+      loadFailed = true;
       error = errorText(locale, e instanceof ApiError ? e.code : "generic");
     } finally {
-      loading = false;
+      if (!signal.aborted) loading = false;
     }
   }
-  $effect(() => { void store.id; void load(); });
+  $effect(() => { void store.id; void load(); return () => request?.abort(); });
 
   async function saveCategory(event: Event) {
     event.preventDefault();
@@ -115,9 +121,13 @@
 <section class="panel-section">
   <header class="section-head">
     <h2>{t(locale, "catalog")}</h2>
-    <button type="button" class="btn primary" onclick={() => openItem(null)}><Plus size={16} aria-hidden="true" />{t(locale, "newItem")}</button>
+    <button type="button" class="btn primary" onclick={() => openItem(null)}><Icon name="plus" size={16} />{t(locale, "newItem")}</button>
   </header>
-  {#if error}<p class="form-error" role="alert">{error}</p>{/if}
+  {#if error}
+    <div class="form-error load-error" role="alert"><span>{error}</span>
+      {#if loadFailed}<button type="button" class="btn ghost" onclick={load}>{t(locale, "retry")}</button>{/if}
+    </div>
+  {/if}
   {#if loading}<p class="muted">{t(locale, "loading")}</p>{/if}
 
   <div class="catalog-grid">
@@ -150,7 +160,7 @@
 
     <div class="card">
       <h3>{t(locale, "items")}</h3>
-      {#if items.length === 0 && !loading}<p class="empty-note">{t(locale, "emptyCatalog")}</p>{/if}
+      {#if items.length === 0 && !loading && !loadFailed}<p class="empty-note">{t(locale, "emptyCatalog")}</p>{/if}
       <div class="items-table-wrap">
         <table class="dense-table">
           <thead><tr>
@@ -165,7 +175,7 @@
                   {#if item.hasPhoto}
                     <img class="thumb" src={`/api/items/${item.id}/photo`} alt={item.name} />
                   {:else}
-                    <span class="thumb-empty" aria-hidden="true"><ImageIcon size={18} /></span>
+                    <span class="thumb-empty" aria-hidden="true"><Icon name="image" size={18} /></span>
                   {/if}
                 </td>
                 <td><strong>{item.name}</strong>
@@ -174,7 +184,7 @@
                 <td class="num money">{formatMoney(item.priceCents, locale)}</td>
                 <td class="num">{item.stock < 0 ? t(locale, "unlimited") : item.stock}</td>
                 <td><span class="status-badge" class:st-entregue={item.available} class:st-cancelado={!item.available}>
-                  {#if item.available}<Check size={13} aria-hidden="true" />{t(locale, "available")}{:else}<X size={13} aria-hidden="true" />{t(locale, "unavailable")}{/if}</span></td>
+                  {#if item.available}<Icon name="check" size={13} />{t(locale, "available")}{:else}<Icon name="x" size={13} />{t(locale, "unavailable")}{/if}</span></td>
                 <td class="row-actions">
                   <button type="button" class="link-btn" onclick={() => openItem(item)}>{t(locale, "edit")}</button>
                   <button type="button" class="link-btn danger-text"

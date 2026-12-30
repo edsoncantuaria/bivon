@@ -75,8 +75,18 @@ export class ApiError extends Error {
 export async function api<T>(path: string, options: RequestInit = {}): Promise<T> {
   const headers: Record<string, string> = {};
   if (options.body && typeof options.body === "string") headers["Content-Type"] = "application/json";
-  const res = await fetch(path, { ...options, headers: { ...headers, ...(options.headers ?? {}) } });
-  const data = (await res.json().catch(() => ({}))) as { error?: string } & T;
+  // cancelamento (AbortController) sobe como está; falha de rede vira ApiError("network")
+  let res: Response;
+  try {
+    res = await fetch(path, { ...options, headers: { ...headers, ...(options.headers ?? {}) } });
+  } catch (e) {
+    if (options.signal?.aborted) throw e;
+    throw new ApiError("network");
+  }
+  const data = (await res.json().catch((e: unknown) => {
+    if (options.signal?.aborted) throw e;
+    return {};
+  })) as { error?: string } & T;
   if (!res.ok) throw new ApiError(data.error ?? "request-failed");
   return data;
 }

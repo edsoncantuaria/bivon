@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Prova do hero: painel de pedidos como o da loja, em cartão claro e espaçado.
+  // Prova do hero: painel de remessas em largura total, uma linha por pedido.
   // Um pedido avança de etapa por vez; com reduced-motion o painel fica estático.
   import { onDestroy } from "svelte";
   import { t, type Key, type Locale } from "../lib/i18n";
@@ -14,6 +14,7 @@
     { id: "0412", name: "boardName1", item: "proofItem1", qty: 2, cents: 2900, time: "12:04", channel: "whatsapp" as const, step: 2 },
     { id: "0413", name: "boardName2", item: "proofItem2", qty: 3, cents: 2700, time: "12:11", channel: "whatsapp" as const, step: 1 },
     { id: "0414", name: "boardName3", item: "proofItem3", qty: 1, cents: 2000, time: "12:18", channel: "telegram" as const, step: 0 },
+    { id: "0415", name: "boardName4", item: "proofItem1", qty: 1, cents: 1200, time: "12:26", channel: "telegram" as const, step: 1 },
   ]);
   let timer = 0;
   let turn = 0;
@@ -42,18 +43,19 @@
     </div>
     <span class="board-live"><i aria-hidden="true"></i>{t(locale, "boardLive")}</span>
   </header>
+  <div class="board-cols" aria-hidden="true">
+    <span>{t(locale, "order")}</span><span>{t(locale, "customer")}</span><span>{t(locale, "channelFilter")}</span>
+    <span>{t(locale, "boardItems")}</span><span class="num">{t(locale, "total")}</span><span>{t(locale, "status")}</span>
+  </div>
   <ul class="board-rows">
     {#each rows as row (row.id)}
       <li class:fresh={fresh === row.id}>
-        <div class="board-row-top">
-          <span class="board-avatar" aria-hidden="true">{t(locale, row.name as Key).charAt(0)}</span>
-          <div class="board-who">
-            <span class="board-name">{t(locale, row.name as Key)} <ChannelMark channel={row.channel} /></span>
-            <span class="board-meta">{row.qty}× {t(locale, row.item as Key)} · #{row.id} · {row.time}</span>
-          </div>
-          <span class="board-value money">{formatMoney(row.cents, locale)}</span>
-        </div>
-        <StageFocus {locale} status={ORDER[row.step] ?? "recebido"} plain />
+        <span class="board-id mono">#{row.id}</span>
+        <span class="board-who"><strong>{t(locale, row.name as Key)}</strong><small class="mono">{row.time}</small></span>
+        <span class="board-channel"><ChannelMark channel={row.channel} /></span>
+        <span class="board-items">{row.qty}× {t(locale, row.item as Key)}</span>
+        <span class="board-value money">{formatMoney(row.cents, locale)}</span>
+        <StageFocus {locale} status={ORDER[row.step] ?? "recebido"} />
       </li>
     {/each}
   </ul>

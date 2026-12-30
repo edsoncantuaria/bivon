@@ -2,6 +2,10 @@
 
 Registro vivo das decisões visuais e das auditorias de design do produto. O app é o painel do lojista; a loja do cliente vive no Telegram.
 
+## Renovação Oliva Profundo — 30/12/2026
+
+Substitui a identidade chartreuse/tinta descrita na auditoria abaixo, que fica como histórico. Paleta em `src/styles/base.css`, ícones Iconoir em `Icon.svelte`, abas sem Cobrança (menu da conta), colchetes de volta em `StageFocus.svelte`.
+
 ## Auditoria de design — 21/12/2026
 
 ### 1. Numeração fora da navegação

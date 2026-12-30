@@ -1,5 +1,5 @@
 <script lang="ts">
-  import ImagePlus from "@lucide/svelte/icons/image-plus";
+  import Icon from "./Icon.svelte";
   import { t, type Locale } from "../lib/i18n";
   let { locale, label, existingUrl, file = $bindable(), removed = $bindable() }: {
     locale: Locale; label: string; existingUrl: string | null;
@@ -30,7 +30,7 @@
     {#if shown}
       <img class="photo-preview" src={shown} alt={label} />
     {:else}
-      <div class="photo-empty" aria-hidden="true"><ImagePlus size={24} /></div>
+      <div class="photo-empty" aria-hidden="true"><Icon name="imagePlus" size={24} /></div>
     {/if}
     <div class="photo-actions">
       <button type="button" class="btn ghost" onclick={() => input.click()}>

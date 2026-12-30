@@ -48,32 +48,49 @@
   const linkLabel = (url: string) =>
     url.includes("checkout") ? t(locale, "openCheckout") : t(locale, "openLink");
 
+  // cada leitura cancela a anterior: resposta atrasada nunca sobrescreve a tela atual
+  let listRequest: AbortController | undefined;
+  let threadRequest: AbortController | undefined;
+  let loadFailed = $state(false);
+
   async function loadList(selectFirst = false) {
+    listRequest?.abort();
+    const { signal } = (listRequest = new AbortController());
     try {
       const query = channelFilter ? `?channel=${channelFilter}` : "";
-      const data = await api<{ conversations: Conversation[] }>(`/api/stores/${store.id}/conversations${query}`);
+      const data = await api<{ conversations: Conversation[] }>(`/api/stores/${store.id}/conversations${query}`, { signal });
       conversations = data.conversations;
+      loadFailed = false;
       if (selectFirst && conversations.length > 0 && selectedId === null) {
         await select((conversations[0] as Conversation).id);
       }
     } catch (e) {
+      if (signal.aborted) return;
+      loadFailed = true;
       error = errorText(locale, e instanceof ApiError ? e.code : "generic");
     } finally {
-      loading = false;
+      if (!signal.aborted) loading = false;
     }
   }
   async function select(id: number) {
+    threadRequest?.abort();
+    const { signal } = (threadRequest = new AbortController());
     selectedId = id;
     error = "";
     try {
       const data = await api<{ conversation: Conversation; messages: Message[]; orders: Order[] }>(
-        `/api/conversations/${id}`);
+        `/api/conversations/${id}`, { signal });
+      loadFailed = false;
       messages = data.messages;
       requestAnimationFrame(() => { const th = document.querySelector('.thread'); if (th) th.scrollTop = th.scrollHeight; });
       orders = data.orders;
       mode = data.conversation.mode;
       conversations = conversations.map((c) => (c.id === id ? { ...c, unread: 0, mode } : c));
     } catch (e) {
+      if (signal.aborted) return;
+      loadFailed = true;
+      messages = [];
+      orders = [];
       error = errorText(locale, e instanceof ApiError ? e.code : "generic");
     }
   }
@@ -104,17 +121,25 @@
       error = errorText(locale, e instanceof ApiError ? e.code : "generic");
     }
   }
+  async function retry() {
+    error = "";
+    await loadList(true);
+    if (selectedId !== null) await select(selectedId);
+  }
   function onOrderChanged(order: Order) {
     orders = orders.map((o) => (o.id === order.id ? order : o));
   }
   $effect(() => {
     void store.id; void channelFilter;
     selectedId = null;
+    error = "";
+    threadRequest?.abort();
     void loadList(true);
+    return () => { listRequest?.abort(); threadRequest?.abort(); };
   });
 </script>
 
-<section class="conversas" class:onboarding={!loading && conversations.length === 0}>
+<section class="conversas" class:onboarding={!loading && !loadFailed && conversations.length === 0}>
   <aside class="conv-rail" aria-label={t(locale, "conversations")}>
     <h2>{t(locale, "welcomeBack")}</h2>
     <Picker label={t(locale, "channelFilter")} bind:value={channelFilter} options={[
@@ -123,7 +148,7 @@
       { value: "telegram", label: "Telegram" },
     ]} />
     {#if loading}<p class="muted">{t(locale, "loading")}</p>
-    {:else if conversations.length === 0}
+    {:else if conversations.length === 0 && !loadFailed}
       <Onboarding {locale} {store} {counters} {onview} />
     {/if}
     <div class="conv-list">
@@ -142,7 +167,11 @@
   </aside>
 
   <div class="thread-pane">
-    {#if error}<p class="form-error" role="alert">{error}</p>{/if}
+    {#if error}
+      <div class="form-error load-error" role="alert"><span>{error}</span>
+        {#if loadFailed}<button type="button" class="btn ghost" onclick={retry}>{t(locale, "retry")}</button>{/if}
+      </div>
+    {/if}
     {#if !selected}
       <p class="empty-note big-note">{t(locale, "selectConversation")}</p>
     {:else}

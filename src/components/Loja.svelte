@@ -8,8 +8,7 @@
   import Canais from "./Canais.svelte";
   import Info from "./Info.svelte";
   import Switch from "./Switch.svelte";
-  import Download from "@lucide/svelte/icons/download";
-  import Pause from "@lucide/svelte/icons/pause";
+  import Icon from "./Icon.svelte";
 
   let { locale, store, config, toast, onSaved, onDeleted, onchanged }: {
     locale: Locale; store: Store | null; config: AppConfig | null;
@@ -142,7 +141,7 @@
       <Switch bind:checked={paused} label={t(locale, paused ? "resumeStore" : "pauseStore")} onchange={setPaused} />
     {/if}
   </header>
-  {#if store?.paused}<p class="paused-bar"><Pause size={16} aria-hidden="true" />{t(locale, "pausedBanner")}</p>{/if}
+  {#if store?.paused}<p class="paused-bar"><Icon name="pause" size={16} />{t(locale, "pausedBanner")}</p>{/if}
   {#if !store}<p class="muted">{t(locale, "setupText")}</p>{/if}
   {#if error}<p class="form-error" role="alert">{error}</p>{/if}
 
@@ -186,7 +185,7 @@
           <h3>{t(locale, "backupTitle")}</h3>
           <p class="muted">{t(locale, "backupText")}</p>
           <a class="btn ghost" href={`/api/stores/${store.id}/export.json`}>
-            <Download size={16} aria-hidden="true" />{t(locale, "backupJson")}</a>
+            <Icon name="download" size={16} />{t(locale, "backupJson")}</a>
         </div>
 
         <div class="card stack-form">

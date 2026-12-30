@@ -34,7 +34,7 @@ test("landing com reduced-motion mostra o painel pronto, sem animar", async ({ b
   const ctx = await browser.newContext({ reducedMotion: "reduce" });
   const page = await ctx.newPage();
   await page.goto("/");
-  await expect(page.locator(".board .stage")).toHaveCount(3);
+  await expect(page.locator(".board .stage")).toHaveCount(4);
   await expect(page.locator(".board .stage[aria-label='Saiu para entrega']")).toHaveCount(1);
   await page.waitForTimeout(3200);
   await expect(page.locator(".board .stage[aria-label='Saiu para entrega']")).toHaveCount(1);
@@ -77,6 +77,12 @@ test("jornada: conta nova guiada, pausar, relatório, cancelar com modal, backup
   await page.getByLabel("Preço (R$)").fill("12,00");
   await page.getByRole("button", { name: "Salvar", exact: true }).click();
   await expect(page.getByText("Item salvo no catálogo.")).toBeVisible();
+
+  // editar o item criado
+  await page.getByRole("button", { name: "Editar" }).first().click();
+  await page.getByLabel("Preço (R$)").fill("13,00");
+  await page.getByRole("button", { name: "Salvar", exact: true }).click();
+  await expect(page.locator(".dense-table tbody")).toContainText("13,00");
 
   await page.getByRole("button", { name: "Loja", exact: true }).click();
   await page.getByLabel("Token do BotFather").fill(TOKEN);
@@ -121,6 +127,21 @@ test("jornada: conta nova guiada, pausar, relatório, cancelar com modal, backup
   await expect(pedidosTab).toHaveAttribute("aria-label", "Pedidos · pedidos novos");
   await expect(page.locator(".bottom-bar .attention").first()).toBeAttached();
 
+  // editar o pedido: nota interna salva e persiste
+  await page.getByLabel("Nota interna do pedido").fill("Sem açúcar");
+  await page.getByLabel("Nota interna do pedido").press("Tab");
+  await expect(page.locator(".toast", { hasText: "Status atualizado." })).toBeVisible();
+
+  // falha de rede não desloga: erro com nova tentativa
+  await page.route("**/api/stores/*/orders*", (route) => route.abort());
+  await page.getByRole("button", { name: /Catálogo/ }).first().click();
+  await page.getByRole("button", { name: /Pedidos/ }).first().click();
+  await expect(page.getByRole("alert")).toContainText("Sem conexão com o servidor");
+  await page.unroute("**/api/stores/*/orders*");
+  await page.getByRole("button", { name: "Tentar de novo" }).click();
+  await expect(page.locator(".dense-table tbody tr")).toHaveCount(1);
+  await expect(page.getByLabel("Nota interna do pedido")).toHaveValue("Sem açúcar");
+
   // relatório sob demanda
   await page.getByRole("button", { name: "Relatório" }).click();
   await expect(page.getByText("Mais pedidos")).toBeVisible();
@@ -141,7 +162,8 @@ test("jornada: conta nova guiada, pausar, relatório, cancelar com modal, backup
   expect(backup).not.toContain(TOKEN);
 
   // sair e entrar mantém a loja
-  await page.getByRole("button", { name: "Sair" }).click();
+  await page.getByRole("button", { name: /Conta:/ }).click();
+  await page.getByRole("menuitem", { name: "Sair" }).click();
   await page.getByRole("button", { name: "Acessar conta" }).click();
   await page.getByLabel("E-mail").fill("jornada-e2e@example.com");
   await page.getByLabel("Senha").fill("senha-forte-123");

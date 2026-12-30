@@ -1,8 +1,9 @@
 <script lang="ts">
+  import { untrack } from "svelte";
   import { api, type AppConfig, type Counters, type Store, type User } from "./lib/api";
-  import { t, type Locale } from "./lib/i18n";
+  import { errorText, t, type Locale } from "./lib/i18n";
   import { normalizeLocale } from "../shared/core";
-  import Check from "@lucide/svelte/icons/check";
+  import Icon from "./components/Icon.svelte";
   import Landing from "./components/Landing.svelte";
   import Auth from "./components/Auth.svelte";
   import Conversas from "./components/Conversas.svelte";
@@ -23,6 +24,7 @@
   let toasts = $state<{ id: number; text: string }[]>([]);
   let loading = $state(true);
   let counters = $state<Counters | null>(null);
+  let bootFailed = $state(false);
   const resetToken = new URLSearchParams(location.search).get("reset") ?? "";
   if (resetToken) screen = "auth";
 
@@ -46,17 +48,20 @@
     if (storeId === null && stores.length > 0) storeId = (stores[0] as Store).id;
     if (user && stores.length === 0) view = "loja";
   }
-  $effect(() => {
-    document.documentElement.lang = locale;
-    void (async () => {
-      try {
-        config = await api<AppConfig>("/api/config");
-        await refreshMe();
-      } finally {
-        loading = false;
-      }
-    })();
-  });
+  async function boot() {
+    loading = true;
+    bootFailed = false;
+    try {
+      config = await api<AppConfig>("/api/config");
+      await refreshMe();
+    } catch {
+      // falha de rede ou do servidor não é logout: mostra o erro e deixa tentar de novo
+      bootFailed = true;
+    } finally {
+      loading = false;
+    }
+  }
+  $effect(() => { untrack(() => void boot()); });
   async function refreshCounters() {
     if (!storeId) { counters = null; return; }
     try { counters = await api<Counters>(`/api/stores/${storeId}/counters`); } catch { counters = null; }
@@ -75,7 +80,12 @@
     view = stores.length === 0 ? "loja" : "conversas";
   }
   async function logout() {
-    await api("/api/auth/logout", { method: "POST" });
+    try {
+      await api("/api/auth/logout", { method: "POST" });
+    } catch {
+      toast(errorText(locale, "network"));
+      return;
+    }
     user = null;
     stores = [];
     storeId = null;
@@ -95,6 +105,13 @@
 
 {#if loading}
   <main class="auth-wrap"><p class="muted">{t(locale, "loading")}</p></main>
+{:else if bootFailed}
+  <main class="auth-wrap">
+    <div class="auth-card" role="alert">
+      <p class="form-error">{errorText(locale, "network")}</p>
+      <button type="button" class="btn primary" onclick={boot}>{t(locale, "retry")}</button>
+    </div>
+  </main>
 {:else if !user && screen === "auth"}
   <Auth {locale} initialMode={authMode} {resetToken} onauth={onAuth} onlocale={setLocale}
     onback={() => (screen = "landing")} />
@@ -128,6 +145,6 @@
 
 <div class="toast-stack" aria-live="polite">
   {#each toasts as item (item.id)}
-    <p class="toast"><Check size={16} aria-hidden="true" />{item.text}</p>
+    <p class="toast"><Icon name="check" size={16} />{item.text}</p>
   {/each}
 </div>
